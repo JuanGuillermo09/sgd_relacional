@@ -1,0 +1,27 @@
+/* Ajustes visuales compartidos para las alertas de SweetAlert2. */
+.swal2-popup.sgd-swal-popup {
+    border-radius: 1rem;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+.sgd-swal-confirm,
+.sgd-swal-cancel {
+    border: 0 !important;
+    border-radius: 0.6rem !important;
+    padding: 0.65rem 1.15rem !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+}
+
+.sgd-swal-confirm {
+    background: linear-gradient(110deg, #a855f7, #ec4899) !important;
+    box-shadow: 0 6px 15px rgba(168, 85, 247, 0.22);
+}
+
+.sgd-swal-confirm:hover {
+    background: linear-gradient(110deg, #9333ea, #db2777) !important;
+}
+
+.sgd-swal-cancel {
+    background: #6b7280 !important;
+}

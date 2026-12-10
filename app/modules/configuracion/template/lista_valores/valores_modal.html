@@ -1,0 +1,177 @@
+{# Los formularios de alta y edición permiten seleccionar una categoría activa. #}
+<div class="modal fade" id="crearListaValoresModal" tabindex="-1"
+    aria-labelledby="crearListaValoresModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">playlist_add</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="crearListaValoresModalLabel">Nuevo valor</h1>
+                        <p>Agrega un valor a la categoría seleccionada.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('configuracion.lista_valores.create_valor') }}">
+                    {# La ruta entrega los choices de categoría antes de generar el select. #}
+                    {{ form.hidden_tag() }}
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            {{ form.nombre.label(class="form-label") }}
+                            {{ form.nombre(class="form-control", maxlength="100", required=true) }}
+                            {% for error in form.nombre.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.codigo.label(class="form-label") }}
+                            {{ form.codigo(class="form-control", maxlength="30") }}
+                            {% for error in form.codigo.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            {{ form.id_categoria.label(class="form-label") }}
+                            {{ form.id_categoria(class="form-select", required=true) }}
+                            {% for error in form.id_categoria.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                            {% if not form.id_categoria.choices %}
+                            <div class="text-muted small">Primero debes registrar una categoría activa.</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.orden.label(class="form-label") }}
+                            {{ form.orden(class="form-control", min="0") }}
+                            {% for error in form.orden.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.descripcion.label(class="form-label") }}
+                        {{ form.descripcion(class="form-control", maxlength="255", rows="4") }}
+                        {% for error in form.descripcion.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="status-field mb-3">
+                        {{ form.activo(class="form-check-input") }}
+                        {{ form.activo.label(class="form-check-label") }}
+                        <small>Indica si el registro está activo.</small>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary"
+                            {% if not form.id_categoria.choices %}disabled{% endif %}>
+                            Guardar valor
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editarListaValoresModal" tabindex="-1"
+    aria-labelledby="editarListaValoresModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">edit_note</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="editarListaValoresModalLabel">Editar valor</h1>
+                        <p>Actualiza el valor y su categoría asociada.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editarListaValoresForm" method="POST"
+                    data-edit-url="{{ url_for('configuracion.lista_valores.editar_valor', valor_id=encode_id(valor_id), page=pagination.page if valor_id else None, q=search_query or None) if valor_id else '' }}">
+                    {# lista_valores.js asigna el endpoint y los valores de la fila seleccionada. #}
+                    {{ edit_form.csrf_token }}
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label" for="editarListaValoresNombre">Nombre</label>
+                            <input id="editarListaValoresNombre" name="nombre" class="form-control"
+                                maxlength="100" value="{{ edit_form.nombre.data or '' }}" required>
+                            {% for error in edit_form.nombre.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" for="editarListaValoresCodigo">Código</label>
+                            <input id="editarListaValoresCodigo" name="codigo" class="form-control"
+                                maxlength="30" value="{{ edit_form.codigo.data or '' }}">
+                            {% for error in edit_form.codigo.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label" for="editarListaValoresCategoria">Categoría</label>
+                            <select id="editarListaValoresCategoria" name="id_categoria"
+                                class="form-select" required>
+                                {% for categoria_id, categoria_nombre in edit_form.id_categoria.choices %}
+                                <option value="{{ categoria_id }}"
+                                    {% if edit_form.id_categoria.data == categoria_id %}selected{% endif %}>
+                                    {{ categoria_nombre }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            {% for error in edit_form.id_categoria.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                            {% if not edit_form.id_categoria.choices %}
+                            <div class="text-muted small">No hay categorías activas disponibles.</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" for="editarListaValoresOrden">Orden</label>
+                            <input id="editarListaValoresOrden" name="orden" type="number" min="0"
+                                class="form-control" value="{{ edit_form.orden.data if edit_form.orden.data is not none else '' }}">
+                            {% for error in edit_form.orden.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="editarListaValoresDescripcion">Descripción</label>
+                        <textarea id="editarListaValoresDescripcion" name="descripcion"
+                            class="form-control" maxlength="255" rows="4">{{ edit_form.descripcion.data or '' }}</textarea>
+                        {% for error in edit_form.descripcion.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="status-field mb-3">
+                        <input id="editarListaValoresActivo" name="activo" class="form-check-input"
+                            type="checkbox" {{ 'checked' if edit_form.activo.data else '' }}>
+                        <label class="form-check-label" for="editarListaValoresActivo">Activo</label>
+                        <small>Indica si el registro está activo.</small>
+                        {% for error in edit_form.activo.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary"
+                            {% if not edit_form.id_categoria.choices %}disabled{% endif %}>
+                            Guardar cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

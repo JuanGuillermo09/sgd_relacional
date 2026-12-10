@@ -1,0 +1,174 @@
+{# Alta y edición usan formularios separados, pero comparten los campos del país. #}
+<div class="modal fade" id="crearPaisModal" tabindex="-1"
+    aria-labelledby="crearPaisModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">public</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="crearPaisModalLabel">Nuevo país</h1>
+                        <p>Agrega un país al catálogo geográfico.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('configuracion.paises.create_pais') }}">
+                    {# El token CSRF protege el envío POST del formulario. #}
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.nombre.label(class="form-label") }}
+                        {{ form.nombre(class="form-control", maxlength="100", required=true) }}
+                        {% for error in form.nombre.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            {{ form.iso2.label(class="form-label") }}
+                            {{ form.iso2(class="form-control", maxlength="2") }}
+                            {% for error in form.iso2.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.iso3.label(class="form-label") }}
+                            {{ form.iso3(class="form-control", maxlength="3") }}
+                            {% for error in form.iso3.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.codigo.label(class="form-label") }}
+                            {{ form.codigo(class="form-control", maxlength="3") }}
+                            {% for error in form.codigo.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.codigo_telefonico.label(class="form-label") }}
+                            {{ form.codigo_telefonico(class="form-control", maxlength="6") }}
+                            {% for error in form.codigo_telefonico.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.bandera.label(class="form-label") }}
+                            {{ form.bandera(class="form-control", maxlength="10") }}
+                            {% for error in form.bandera.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="status-field mb-3">
+                        {{ form.activo(class="form-check-input") }}
+                        {{ form.activo.label(class="form-check-label") }}
+                        <small>Indica si el registro está activo.</small>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar país</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editarPaisModal" tabindex="-1"
+    aria-labelledby="editarPaisModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">edit_location_alt</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="editarPaisModalLabel">Editar país</h1>
+                        <p>Actualiza los datos del país seleccionado.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editarPaisForm" method="POST"
+                    data-edit-url="{{ url_for('configuracion.paises.edit_pais', pais_id=encode_id(pais_id), page=pagination.page if pagination.page > 1 else None, q=search_query or None) if pais_id else '' }}">
+                    {# paises.js define la acción al seleccionar una fila para editar. #}
+                    {{ edit_form.csrf_token }}
+                    <div class="mb-3">
+                        <label class="form-label" for="editarPaisNombre">Nombre</label>
+                        <input id="editarPaisNombre" name="nombre" class="form-control" maxlength="100"
+                            value="{{ edit_form.nombre.data or '' }}" required>
+                        {% for error in edit_form.nombre.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" for="editarPaisIso2">ISO 2</label>
+                            <input id="editarPaisIso2" name="iso2" class="form-control" maxlength="2"
+                                value="{{ edit_form.iso2.data or '' }}">
+                            {% for error in edit_form.iso2.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" for="editarPaisIso3">ISO 3</label>
+                            <input id="editarPaisIso3" name="iso3" class="form-control" maxlength="3"
+                                value="{{ edit_form.iso3.data or '' }}">
+                            {% for error in edit_form.iso3.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" for="editarPaisCodigo">Código</label>
+                            <input id="editarPaisCodigo" name="codigo" class="form-control" maxlength="3"
+                                value="{{ edit_form.codigo.data or '' }}">
+                            {% for error in edit_form.codigo.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarPaisCodigoTelefonico">Código telefónico</label>
+                            <input id="editarPaisCodigoTelefonico" name="codigo_telefonico"
+                                class="form-control" maxlength="6"
+                                value="{{ edit_form.codigo_telefonico.data or '' }}">
+                            {% for error in edit_form.codigo_telefonico.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarPaisBandera">Bandera</label>
+                            <input id="editarPaisBandera" name="bandera" class="form-control" maxlength="10"
+                                value="{{ edit_form.bandera.data or '' }}">
+                            {% for error in edit_form.bandera.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="status-field mb-3">
+                        <input id="editarPaisActivo" name="activo" class="form-check-input" type="checkbox"
+                            {{ 'checked' if edit_form.activo.data else '' }}>
+                        <label class="form-check-label" for="editarPaisActivo">Activo</label>
+                        <small>Indica si el registro está activo.</small>
+                        {% for error in edit_form.activo.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,23 @@
+{% extends "errors/base.html" %}
+{% block title %}SGD | Error del servidor{% endblock %}
+
+{% block body %}
+<section class="error-card" aria-labelledby="error-title">
+    <p class="error-code" aria-hidden="true">500</p>
+    <p class="error-label">Error del sistema</p>
+    <h1 id="error-title">Algo salió mal</h1>
+    <p class="error-description">
+        Ocurrió un error interno en el servidor. Estamos trabajando para
+        solucionarlo. Inténtalo nuevamente más tarde.
+    </p>
+    <div class="error-actions">
+        <a class="error-button error-button-primary" href="{{ url_for('inicio.inicio') }}">
+            Ir al inicio
+        </a>
+        <button class="error-button error-button-secondary" type="button"
+            onclick="window.history.back()">
+            Volver atrás
+        </button>
+    </div>
+</section>
+{% endblock %}

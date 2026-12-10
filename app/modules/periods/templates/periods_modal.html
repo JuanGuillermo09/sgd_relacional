@@ -1,0 +1,118 @@
+{# Formulario para crear un periodo y enviar sus fechas al endpoint de alta. #}
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">calendar_month</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="staticBackdropLabel">Agregar período</h1>
+                        <p>Define el nombre y las fechas del nuevo período.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('periods.create_period') }}">
+                    {{ form.hidden_tag() }}
+
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group mb-3">
+                                {{ form.nombre.label }}
+                                {{ form.nombre(class="form-control", placeholder="Nombre del período") }}
+                                {% for error in form.nombre.errors %}<div class="text-danger small">* {{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group mb-3">
+                                {{ form.fecha_inicio.label }}
+                                {{ form.fecha_inicio(class="form-control") }}
+                                {% for error in form.fecha_inicio.errors %}<div class="text-danger small">* {{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group mb-3">
+                                {{ form.fecha_fin.label }}
+                                {{ form.fecha_fin(class="form-control") }}
+                                {% for error in form.fecha_fin.errors %}<div class="text-danger small">* {{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# El modal de edición se completa desde los atributos data-periodo-* de la fila. #}
+<div class="modal fade" id="editarPeriodoModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="editarPeriodoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">event_note</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="editarPeriodoModalLabel">Editar período</h1>
+                        <p>Modifica el período seleccionado.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editarPeriodoForm" method="POST">
+                    {{ form.csrf_token }}
+
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group mb-3">
+                                <label for="editarPeriodoNombre">Nombre del período</label>
+                                <input id="editarPeriodoNombre" name="nombre" class="form-control" type="text" maxlength="150" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group mb-3">
+                                <label for="editarPeriodoInicio">Fecha inicial</label>
+                                <input id="editarPeriodoInicio" name="fecha_inicio" class="form-control" type="date" required>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group mb-3">
+                                <label for="editarPeriodoFin">Fecha final</label>
+                                <input id="editarPeriodoFin" name="fecha_fin" class="form-control" type="date" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Guardar cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

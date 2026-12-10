@@ -1,0 +1,127 @@
+{% extends 'layout/loyout_base.html' %}
+{% block title %}SGD | Roles{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('configuracion.static', filename='rol/roles.css') }}">
+{% endblock %}
+
+{% block body %}
+<main id="rolesPage"
+    data-open-create-modal="{{ 'true' if abrir_modal_creacion else 'false' }}"
+    data-open-edit-modal="{{ 'true' if abrir_modal_edicion else 'false' }}">
+    {# Los atributos de estado permiten reabrir el modal tras errores de validación. #}
+    <div class="cabecera periodos-cabecera">
+        <div>
+            <span class="periodos-eyebrow">Configuración</span>
+            <h1 class="text-truncate">Roles</h1>
+            <p class="periodos-description">Consulta y administra los roles de la aplicación.</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">Roles</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="contenedor">
+        <div class="card periodos-card">
+            <div class="card-header periodos-toolbar">
+                <div class="periodos-title">
+                    <span class="material-symbols-rounded periodos-icon">manage_accounts</span>
+                    <div>
+                        <h2>Listado de roles</h2>
+                        <small id="rolesResultado">
+                            {{ pagination.items|length }} de {{ pagination.total }} registros
+                        </small>
+                    </div>
+                </div>
+                <div class="periodos-actions">
+                    <form class="periodos-search" method="get"
+                        action="{{ url_for('configuracion.roles.list_roles') }}" data-table-search>
+                        <button class="table-search-button" type="submit" aria-label="Buscar roles">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                        <input id="buscarRol" name="q" type="search" value="{{ search_query }}"
+                            placeholder="Buscar rol..." autocomplete="off"
+                            aria-label="Buscar roles">
+                    </form>
+                    <button type="button" class="btn btn-periodo" data-bs-toggle="modal"
+                        data-bs-target="#crearRolModal">
+                        <i class="fas fa-plus"></i> Nuevo rol
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body table-wrapper">
+                <table id="rolesTable" class="table tabla-app align-middle">
+                    <thead>
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rol in roles %}
+                        <tr data-rol-row>
+                            {% set asignaciones = role_assignments.get(rol.id_rol, {'permisos': []}) %}
+                            <td class="align-middle">{{ pagination.first + loop.index0 }}</td>
+                            <td class="align-middle">{{ rol.nombre }}</td>
+                            <td class="align-middle">{{ rol.descripcion or '—' }}</td>
+
+                            <td class="align-middle text-center">
+                                <span class="material-symbols-rounded"
+                                    style="color: {{ '#16a34a' if rol.activo else '#dc2626' }};"
+                                    title="{{ 'Activo' if rol.activo else 'Inactivo' }}">
+                                    {{ 'check_circle' if rol.activo else 'cancel' }}
+                                </span>
+                                <span class="visually-hidden">
+                                    {{ 'Activo' if rol.activo else 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-center">
+                                {# JavaScript lee los datos de esta fila para poblar el modal. #}
+                                <button type="button" class="btn btn-sm btn-warning btn-editar-rol"
+                                    data-bs-toggle="modal" data-bs-target="#editarRolModal"
+                                    data-rol-url="{{ url_for('configuracion.roles.edit_rol', rol_id=encode_id(rol.id_rol), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+                                    data-rol-nombre="{{ rol.nombre }}"
+                                    data-rol-descripcion="{{ rol.descripcion or '' }}"
+                                    data-rol-activo="{{ 'true' if rol.activo else 'false' }}"
+                                    data-rol-permisos='{{ asignaciones.permisos|tojson }}'
+                                    aria-label="Editar {{ rol.nombre }}">
+                                    <span class="material-symbols-rounded">edit</span>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="tabla-empty">
+                                <i class="fas fa-{{ 'magnifying-glass' if search_query else 'location-dot' }}"></i>
+                                <strong>
+                                    {{ 'No encontramos roles con esa búsqueda' if search_query else 'No hay roles registrados' }}
+                                </strong>
+                                <span>
+                                    {{ 'Prueba con otro nombre o descripción.' if search_query else 'Agrega un rol para comenzar.' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include 'partials/pagination.html' %}
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block page_modals %}
+    {% include 'roles/roles_modal.html' %}
+{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('configuracion.static', filename='rol/role_choices.js') }}"></script>
+<script src="{{ url_for('configuracion.static', filename='rol/rol.js') }}"></script>
+{% endblock %}

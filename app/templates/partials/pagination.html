@@ -1,0 +1,51 @@
+<div class="card-footer table-pagination-footer d-flex flex-column flex-md-row align-items-center justify-content-between gap-2">
+    <small class="text-muted">
+        Mostrando {{ pagination.first if pagination.total else 0 }}-{{ pagination.last }}
+        de {{ pagination.total }} registros
+    </small>
+
+    {% if pagination.pages > 1 %}
+    <nav aria-label="Paginación de registros">
+        <ul class="pagination pagination-sm table-pagination mb-0 flex-wrap justify-content-center">
+            <li class="page-item{% if not pagination.has_prev %} disabled{% endif %}">
+                {% if pagination.has_prev %}
+                <a class="page-link"
+                    href="{{ url_for(pagination_endpoint|default(request.endpoint), page=pagination.prev_num, q=search_query or None) }}">
+                    Anterior
+                </a>
+                {% else %}
+                <span class="page-link">Anterior</span>
+                {% endif %}
+            </li>
+
+            {# `pagination` is passed by the route; iter_pages returns page numbers and None for gaps. #}
+            {% for page_number in pagination.iter_pages(
+                left_edge=1, left_current=2, right_current=2, right_edge=1
+            ) %}
+                {% if page_number %}
+                <li class="page-item{% if page_number == pagination.page %} active{% endif %}">
+                    <a class="page-link"
+                        href="{{ url_for(pagination_endpoint|default(request.endpoint), page=page_number, q=search_query or None) }}"
+                        {% if page_number == pagination.page %}aria-current="page"{% endif %}>
+                        {{ page_number }}
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled" aria-hidden="true"><span class="page-link">…</span></li>
+                {% endif %}
+            {% endfor %}
+
+            <li class="page-item{% if not pagination.has_next %} disabled{% endif %}">
+                {% if pagination.has_next %}
+                <a class="page-link"
+                    href="{{ url_for(pagination_endpoint|default(request.endpoint), page=pagination.next_num, q=search_query or None) }}">
+                    Siguiente
+                </a>
+                {% else %}
+                <span class="page-link">Siguiente</span>
+                {% endif %}
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+</div>

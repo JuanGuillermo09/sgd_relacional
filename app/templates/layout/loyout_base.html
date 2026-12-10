@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+
+    <title>{% block title %}{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="shortcut icon" type="image/x-icon" href="{{ safe_url_for('static', filename='img/favicon.ico') }}">
+
+    <!-- Google Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet">
+
+    <!-- CSS global -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tabla.css') }}">
+
+    <!-- CSS del layout -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='loyout/loyout_base/loyout_base.css') }}">
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css') }}">
+
+    <!-- SweetAlert2 local y el tema de alertas institucional. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='sweetalert2/sweetalert2.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/alerts.css') }}">
+
+    {% block css %}{% endblock %}
+</head>
+
+
+<body
+    data-session-timeout-ms="{{ config['PERMANENT_SESSION_LIFETIME'].total_seconds() * 1000 if session.get('user_id') else 0 }}"
+    data-session-expired-url="{{ url_for('auth.session_expired') }}"
+    data-session-activity-url="{{ url_for('auth.session_activity') }}">
+
+    <!-- Variables del usuario -->
+    {% set user_image = current_user.imagen if current_user.is_authenticated else 'avatar/avatar.png' %}
+    {% set user_name = current_user.nombre if current_user.is_authenticated else 'Invitado' %}
+    {% set user_login = current_user.usuario if current_user.is_authenticated else 'Invitado' %}
+
+    <!-- Loader -->
+    <div class="loader-page"></div>
+
+    <!-- Notificaciones -->
+    {% include 'partials/notifications.html' %}
+
+    <!-- Sidebar -->
+    {% include 'partials/sidebar.html' %}
+
+    <!-- Contenido principal -->
+    <main>
+
+        <!-- Navbar -->
+        {% include 'partials/navbar.html' %}
+
+        <div class="content">
+            {% block body %}
+            {% endblock %}
+        </div>
+
+        <!-- Footer -->
+        {% include 'partials/footer.html' %}
+
+    </main>
+    <!-- Modales -->
+    {% block page_modals %}{% endblock %}
+
+    <!-- Modales -->
+
+
+    <!-- Bootstrap -->
+    <script src="{{ url_for('static', filename='bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+
+    <!-- JavaScript del layout -->
+    <script src="{{ url_for('static', filename='loyout/loyout_base/loyout_base.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/table_search.js') }}"></script>
+
+    <!-- SweetAlert2 local debe cargarse antes del manejador compartido. -->
+    <script src="{{ url_for('static', filename='sweetalert2/sweetalert2.all.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+
+    {% block js %}
+    {% endblock %}
+
+    {% include 'scroll_top.html' %}
+
+</body>
+
+</html>

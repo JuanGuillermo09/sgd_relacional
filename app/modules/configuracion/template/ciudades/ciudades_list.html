@@ -1,0 +1,124 @@
+{% extends 'layout/loyout_base.html' %}
+{% block title %}SGD | Ciudades{% endblock %}
+
+{% block body %}
+<main id="ciudadesPage"
+    data-open-create-modal="{{ 'true' if abrir_modal_creacion else 'false' }}"
+    data-open-edit-modal="{{ 'true' if abrir_modal_edicion else 'false' }}">
+    {# Las banderas del servidor reabren el modal cuando una validación falla. #}
+    <div class="cabecera periodos-cabecera">
+        <div>
+            <span class="periodos-eyebrow">Configuración</span>
+            <h1 class="text-truncate">Ciudades</h1>
+            <p class="periodos-description">Consulta y administra las ciudades de cada departamento.</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">Ciudades</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="contenedor">
+        <div class="card periodos-card">
+            <div class="card-header periodos-toolbar">
+                <div class="periodos-title">
+                    <span class="material-symbols-rounded periodos-icon">location_city</span>
+                    <div>
+                        <h2>Listado de ciudades</h2>
+                        <small id="ciudadesResultado">
+                            {{ pagination.items|length }} de {{ pagination.total }} registros
+                        </small>
+                    </div>
+                </div>
+                <div class="periodos-actions">
+                    <form class="periodos-search" method="get"
+                        action="{{ url_for('configuracion.ciudades.list_ciudades') }}" data-table-search>
+                        <button class="table-search-button" type="submit" aria-label="Buscar ciudades">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                        <input id="buscarCiudad" name="q" type="search" value="{{ search_query }}"
+                            placeholder="Buscar ciudad..." autocomplete="off"
+                            aria-label="Buscar ciudades">
+                    </form>
+                    <button type="button" class="btn btn-periodo" data-bs-toggle="modal"
+                        data-bs-target="#crearCiudadModal">
+                        <i class="fas fa-plus"></i> Nueva ciudad
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body table-wrapper">
+                <table id="ciudadesTable" class="table tabla-app align-middle">
+                    <thead>
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Ciudad</th>
+                            <th>Departamento</th>
+                            <th>Código</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ciudad in ciudades %}
+                        <tr data-ciudad-row>
+                            {# El departamento relacionado se muestra junto a la ciudad. #}
+                            <td class="align-middle">{{ pagination.first + loop.index0 }}</td>
+                            <td class="align-middle">{{ ciudad.nombre }}</td>
+                            <td class="align-middle">{{ ciudad.departamento.nombre }}</td>
+                            <td class="align-middle text-center">{{ ciudad.codigo or '—' }}</td>
+                            <td class="align-middle text-center">
+                                <span class="material-symbols-rounded"
+                                    style="color: {{ '#16a34a' if ciudad.activo else '#dc2626' }};"
+                                    title="{{ 'Activo' if ciudad.activo else 'Inactivo' }}">
+                                    {{ 'check_circle' if ciudad.activo else 'cancel' }}
+                                </span>
+                                <span class="visually-hidden">
+                                    {{ 'Activo' if ciudad.activo else 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-center">
+                                {# El JavaScript utiliza estos datos para completar la edición. #}
+                                <button type="button" class="btn btn-sm btn-warning btn-editar-ciudad"
+                                    data-bs-toggle="modal" data-bs-target="#editarCiudadModal"
+                                    data-ciudad-url="{{ url_for('configuracion.ciudades.edit_ciudad', ciudad_id=encode_id(ciudad.id_ciudad), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+                                    data-ciudad-nombre="{{ ciudad.nombre }}"
+                                    data-ciudad-id-departamento="{{ ciudad.id_departamento }}"
+                                    data-ciudad-codigo="{{ ciudad.codigo or '' }}"
+                                    data-ciudad-activo="{{ 'true' if ciudad.activo else 'false' }}"
+                                    aria-label="Editar {{ ciudad.nombre }}">
+                                    <span class="material-symbols-rounded">edit</span>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="tabla-empty">
+                                <i class="fas fa-{{ 'magnifying-glass' if search_query else 'location-dot' }}"></i>
+                                <strong>
+                                    {{ 'No encontramos ciudades con esa búsqueda' if search_query else 'No hay ciudades registradas' }}
+                                </strong>
+                                <span>
+                                    {{ 'Prueba con otro nombre, código o departamento.' if search_query else 'Agrega una ciudad para comenzar.' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include 'partials/pagination.html' %}
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block page_modals %}
+    {# Los modales se renderizan una vez y se rellenan con los datos de la fila. #}
+    {% include 'ciudades/ciudades_modal.html' %}
+{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('configuracion.static', filename='ciudades/ciudades.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,219 @@
+BITÁCORA DE AVANCE
+
+============================================================
+FECHA: Viernes, 27 de noviembre de 2026
+============================================================
+
+AVANCES IDENTIFICADOS
+- Aplicación web construida con Flask, con configuración por variables de entorno, SQLAlchemy, migraciones y manejo de sesiones.
+- Flujo de autenticación con inicio y cierre de sesión, recuperación de contraseña por correo y restablecimiento mediante token con vencimiento.
+- Modelo principal de usuarios `iam_usuarios`, con identificadores UUID, datos de cuenta, estado activo y campos de auditoría.
+- Módulo de períodos con listado, creación y edición. Valida el rango de fechas y nombres duplicados, registra quién crea o edita y deja un solo período activo al crear uno nuevo.
+- Estructura del proyecto organizada en capas y módulos; las reglas de arquitectura están descritas en ESTRUCTURA_PROYECTO.txt.
+
+ESTADO ACTUAL OBSERVADO
+- La aplicación registra y expone las pantallas iniciales, el panel, autenticación y las rutas del módulo de períodos.
+- Hay código de gestión de usuarios, pero no está conectado al blueprint activo y conserva referencias a módulos antiguos que no aparecen en la estructura actual.
+- Existen carpetas para roles, organización, evaluaciones, resultados, reportes, notificaciones, auditoría y chatbot; en la aplicación ejecutable no se observaron rutas activas para esas funciones.
+- No se encontraron pruebas automatizadas del proyecto; la carpeta tests contiene únicamente archivos de configuración.
+
+NOTA
+El directorio no dispone de historial Git para comprobar qué cambios se hicieron exactamente el día 27. La fecha de corte se registra según lo indicado; el estado anterior resume lo observado en los archivos actuales.
+
+
+
+ENCUENTRO "DIÁLOGO"
+
+Descripción:
+Se participó en el encuentro llamado "Diálogo", un espacio para hablar sobre el avance de lo que llevo realizado hasta el momento en el proyecto de Inducción Corporativa y sobre lo que se podría hacer a futuro.
+
+Observaciones:
+Se realizó el encuentro "Diálogo" para revisar el avance del proyecto de Inducción Corporativa y las posibles acciones a seguir.
+
+
+============================================================
+FECHA: Lunes, 30 de noviembre de 2026
+============================================================
+
+Herramienta utilizada: Genially
+
+PRESENTACIÓN "SEGURIDAD Y SALUD EN EL TRABAJO" (MÓDULO 3)
+
+Descripción:
+Se trabajó en la presentación del Módulo 3, Sistema de Gestión de Seguridad y Salud en el Trabajo (SG-SST). Incluye los siguientes apartados:
+- Portada
+- Índice
+- Introducción: qué es el SG-SST y el ciclo PHVA (planear, hacer, verificar y actuar)
+- Tema 1: Política y objetivos del SG-SST; política de cero alcohol y drogas
+- Tema 2: Definiciones importantes en SST (peligro, riesgo, acto inseguro, condición insegura, incidente, enfermedad laboral) y qué hacer en caso de accidente de trabajo
+- Tema 3: Responsabilidades en SG-SST (alta gerencia, líderes y directores, colaboradores)
+- Tema 4: Comités (COPASST y comité de convivencia laboral)
+- Tema 5: Riesgos laborales
+- Tema 6: Medidas preventivas y autocuidado (ergonomía, desplazamiento seguro, cuidado de manos, levantamiento de cargas, orden y aseo 5S, seguridad vial, elementos de protección personal y trabajo en alturas)
+- Cierre: ARL Colmena Seguros
+
+Mascota Boni:
+- Se redactaron los textos de los letreros de Boni para cada una de las diapositivas del módulo.
+
+Observaciones:
+Se realizó la presentación del Módulo 3, Seguridad y Salud en el Trabajo.
+
+
+
+
+============================================================
+FECHA: Martes, 01 de diciembre de 2026
+============================================================
+
+AVANCES DEL DÍA
+- Se trabajó en los módulos de Unidades y Períodos, con consulta, creación y edición. En Períodos se validan fechas y nombres duplicados.
+- Se completaron los módulos de ubicación: Países, Departamentos y Ciudades, con consulta, creación y edición integradas a sus rutas, servicios, repositorios y formularios.
+- Se configuró la relación geográfica País → Departamentos → Ciudades: un país puede tener varios departamentos y cada departamento varias ciudades. Los modelos incluyen sus claves foráneas y restricciones de unicidad correspondientes.
+- Se agruparon Países, Departamentos y Ciudades bajo Configuración → Ubicación en el sidebar, con sus enlaces a cada módulo.
+- Se ajustó el sidebar para resaltar el módulo actual y mantener abiertos sus menús padres al navegar. Se mejoró el estado activo con la paleta institucional morado-rosado y se corrigió el azul que Bootstrap aplicaba a los menús desplegables.
+- Se centralizaron las notificaciones flash de Flask con SweetAlert2, utilizando los archivos locales del proyecto. Se agregaron `app/static/js/alerts.js` y `app/static/css/alerts.css`, y se conectaron al layout principal y al layout de autenticación.
+- Se unificó la presentación de mensajes para los módulos y las pantallas de autenticación. Los mensajes `success`, `danger`, `warning` e `info` se convierten en alertas con sus iconos correspondientes; los errores de validación de campos permanecen junto a sus formularios.
+- Se agregó una alerta de éxito al iniciar sesión y otra al cerrar sesión. El cierre conserva la limpieza del almacenamiento local del chatbot y ahora muestra el mensaje en la portada después de redirigir.
+- Se corrigió el endpoint de portada utilizado por el cierre de sesión para evitar errores de construcción de URL.
+- Se documentó el flujo compartido en los archivos de alertas y plantillas para facilitar su mantenimiento.
+
+VERIFICACIÓN
+- Se probaron con el cliente de Flask los flujos de inicio y cierre de sesión, incluyendo los mensajes flash y las redirecciones.
+- Se comprobó el renderizado de los layouts principal y de autenticación, y que los archivos locales de SweetAlert2 y del manejador de alertas respondan correctamente.
+
+
+
+============================================================
+FECHA: Miercoles, 02 de diciembre de 2026
+============================================================
+
+AVANCES DEL DÍA
+- Se fijaron el navbar y el footer para que permanezcan en su posición, manteniendo el espacio del contenido y la adaptación al sidebar.
+- Se agregó paginación del lado del servidor a los listados activos de Países, Departamentos, Ciudades, Unidades y Períodos. El tamaño actual es de 7 registros por página y se conserva el diseño existente.
+- Se implementó búsqueda en el servidor antes de paginar; el término de búsqueda se conserva al navegar entre páginas.
+- Se ajustó la búsqueda automática para que, después de actualizar los resultados, el campo recupere el foco y el cursor quede en la posición donde se estaba escribiendo.
+- Se aclararon los nombres de variables del flujo de paginación de Departamentos y se agregaron comentarios explicativos. La constante compartida quedó como `RECORDS_PER_PAGE`.
+- Se preparó `app/insertar.py` para leer municipios desde `Municipios_2012.pdf`, relacionarlos con sus departamentos e insertarlos por lotes, evitando duplicados.
+
+AVANCES ADICIONALES REALIZADOS EN PARALELO
+- Se inició el módulo de Categorías: modelo, formulario, repositorio, servicio, rutas y plantillas de lista y modal. También se registró su blueprint y se añadió una entrada de Categorías bajo Utilidades en el sidebar.
+- Se inició el módulo de Lista de Valores, relacionado con Categorías, con modelo, formulario, repositorio, servicio y rutas; también se registró su blueprint en la aplicación.
+
+VERIFICACIÓN
+- Se probaron las rutas de los cinco listados paginados con servicios simulados, incluyendo el envío y la conservación del parámetro de búsqueda.
+- Se validó la sintaxis de los archivos Python del ajuste de paginación y nombres, y el parseo de la plantilla del paginador.
+- Se comprobó mediante una simulación que el buscador restaura el foco y la posición del cursor después del envío.
+- No se validó el flujo completo contra una base de datos real ni visualmente en el navegador.
+
+PENDIENTES OBSERVADOS
+- Categorías y Lista de Valores requieren completar y validar la integración de sus formularios, rutas, servicios y vistas antes de considerarse terminados.
+- No se encontró todavía la plantilla `configuration/lista_valores/lista_valores_list.html`, que la ruta de Lista de Valores intenta renderizar.
+- Confirmar que el esquema de la base de datos y sus migraciones incluyan las tablas de Categorías y Lista de Valores.
+
+
+
+============================================================
+FECHA: Jueves, 03 de diciembre de 2026
+============================================================
+
+AVANCES DEL DÍA
+- Se corrigieron flujos de Categorías, incluyendo la creación y edición desde el modal, y se atendió el comportamiento de reapertura inesperada al refrescar la página.
+- Se ajustó el flujo de cambio y recuperación de contraseña para conservar el acceso con contraseñas cifradas y evitar que refrescar la confirmación vuelva a enviar la solicitud.
+- Se mejoró el correo de restablecimiento de contraseña con saludo personalizado, identidad del SGD y de la Comunidad Bonaventuriana, instrucciones claras y aviso de vencimiento y uso único del enlace.
+- Se ajustó el diseño de la portada y sus textos con la paleta azul institucional, relieve y contraste; también se eliminó el desplazamiento no deseado.
+- Se implementó control de acceso por roles: los permisos efectivos dependen de que estén activos el usuario, sus asignaciones, los roles, los permisos y los módulos.
+- Se filtraron las opciones del sidebar por los permisos del usuario y se protegieron las rutas en el servidor, incluyendo el acceso mediante URL directa.
+- Se amplió la administración de Roles para asignar permisos y la de Módulos para sincronizar Blueprints y acciones. Se incluyeron los comodines de módulo y acción.
+- Se restringió la administración de Roles y Módulos al rol TIC y se documentó el funcionamiento del control de acceso en `docs/permisos_roles_modulos.md`.
+- Se corrigió el mapeo de las claves primarias de permisos y asignaciones rol-permiso para usar los nombres existentes en la base de datos: `id_permisos` e `id_rol_permisos`.
+- Se retiró la creación manual de módulos; los módulos nuevos se incorporan al sincronizar los Blueprints registrados.
+- Se creó la pantalla independiente **Asignación a usuarios** para asignar uno o varios roles a cada usuario. Los permisos siguen heredándose desde el rol y la gestión de usuarios se retiró del formulario de Roles.
+- Se protegió también la nueva pantalla para que solo la use TIC y para que no se pueda retirar la última asignación activa de TIC.
+- Se separaron las acciones de listar, insertar y editar en Países, Departamentos, Ciudades, Categorías, Lista de Valores, Unidades y Períodos. Los permisos de cada acción se pueden asignar por separado.
+- Se ajustó la sincronización para registrar las acciones de todos los Blueprints y mantener el comodín `*` en cada módulo; se añadieron nombres legibles para listar, insertar, editar y acceso total en la selección de permisos.
+- Se agregó una prueba de autorización que comprueba que listar no concede insertar, ni insertar concede listar.
+- Se aclaró en la edición de roles que un permiso `*:accion` aplica a cualquier módulo, mientras que `modulo:accion` queda limitado al módulo indicado, evitando que ambos se confundan como permisos duplicados.
+- Se rediseñaron la asignación de roles a usuarios y la selección de permisos al crear o editar roles con tarjetas seleccionables, búsqueda, contador, limpieza rápida y presentación adaptable a móviles.
+- Se creó `app/static/css/modal.css` como estilo compartido y se agregó a los layouts principales y de autenticación para unificar bordes, encabezados, campos y botones de los modales.
+- Se añadieron iconos contextuales de creación, edición o asignación a cada modal y se reutilizaron los componentes compartidos `modal-heading` y `modal-icon`.
+
+VERIFICACIÓN
+- La suite completa de pruebas pasó: 67 pruebas aprobadas.
+- Se validó el parseo de las 12 plantillas de modales actualizadas.
+- Las pruebas de edición de roles pasaron: 10 aprobadas, incluyendo la selección de permisos mediante tarjetas.
+- Las pruebas de las pantallas de Roles y Asignación a usuarios pasaron: 16 aprobadas; se verificó también la sintaxis de JavaScript.
+- Pylance confirmó que no hay errores de sintaxis en los módulos principales de control de acceso y servicios de roles y módulos, ni en sus pruebas de integración.
+- Pylance confirmó que no hay errores de sintaxis en las siete rutas CRUD modificadas; también se comprobó que registran endpoints separados para listar, insertar y editar.
+- Se consultó el esquema IAM de PostgreSQL en modo lectura y se probó la consulta de permisos y la carga de `/panel` contra la base real; la ruta respondió HTTP 200.
+- Se probó la carga de `/asignacion_roles/` con consultas de lectura a la base real; la ruta respondió HTTP 200.
+
+PENDIENTES
+- Ejecutar la sincronización de módulos en la base real para registrar las nuevas acciones; esta verificación no se ejecutó para evitar modificar datos sin autorización explícita.
+- Validar los flujos completos de Roles y Módulos (CRUD y asignaciones) contra la base real; no se modificó ni migró el esquema.
+- Confirmar o provisionar la asignación inicial y activa del rol TIC. Sin ella, ningún usuario podrá administrar Roles y Módulos.
+
+
+============================================================
+FECHA: Viernes, 04 de diciembre de 2026
+============================================================
+
+AVANCES DEL DÍA
+- Se corrigió la edición de Módulos para que permita cambiar únicamente el estado activo; también se resolvió el error de paginación que intentaba generar una URL de edición sin el identificador requerido.
+- Se conservaron la página actual y el término de búsqueda al actualizar registros, evitando que las tablas regresen a la primera página después de guardar.
+- Se limitaron al ámbito de los modales los estilos compartidos del campo Activo.
+- Se agregó al selector de permisos de Roles el filtro para mostrar todos, solo activos o solo inactivos, combinado con la búsqueda existente.
+- Se corrigieron los formularios de Usuarios para crear cuentas con foto, validar y guardar imágenes compatibles y mostrar una vista previa en los modales.
+- Se alineó la tabla de Usuarios con la presentación de asignación de roles; ahora muestra la foto, el nombre, el usuario y los roles asignados.
+- Se unificaron Usuarios y Asignación de roles: los roles se seleccionan al crear o editar un usuario y se guardan en la misma transacción que sus datos. Se mantuvo la validación para no retirar la última asignación activa del rol TIC.
+- Se retiró del menú y de la sincronización de módulos la pantalla independiente de asignación. La ruta antigua de consulta redirige a Usuarios y su envío POST sigue disponible por compatibilidad.
+- Se ajustó el tamaño y la distribución de los modales de Usuarios para reducir el desplazamiento del modal principal en pantallas amplias, manteniendo el selector de roles con su diseño y desplazamiento propios. El ancho final se redujo a `modal-lg`.
+- Se corrigió la clasificación de Usuarios en el sidebar para que aparezca únicamente bajo Configuración → Permisos y no como módulo dinámico de Sistema de gestión documental.
+- Se corrigió el resaltado de los menús padres para que Sistema de gestión documental solo se marque al navegar por sus propios módulos, sin colorearse al entrar a Configuración.
+
+VERIFICACIÓN
+- La suite completa pasó con 81 pruebas aprobadas después de corregir el resaltado del sidebar.
+- Después de los últimos ajustes visuales de los modales, las pruebas de Usuarios pasaron: 8 aprobadas.
+- Se validó la sintaxis de `usuarios.js` y la compatibilidad de las llamadas a los servicios de creación y edición con sus nuevas firmas.
+- Se verificó que la asignación desde el modal conserva la página y la búsqueda, y que los cambios de usuario y roles se confirman juntos o se revierten ante un error.
+
+
+============================================================
+FECHA: Lunes, 07 de diciembre de 2026
+============================================================
+
+AVANCES DEL DÍA
+- Se elaboró en Excel un reporte comparativo de los resultados del primer y segundo período de la evaluación docente, organizado por facultad.
+- Se realizó una reunión con el área de Recursos Humanos para entregar el reporte comparativo elaborado en Excel.
+- Se explicó al área cómo calcular el porcentaje general de variación entre ambos períodos y determinar si el promedio aumentó o disminuyó.
+- Se realizó una reunión con el área encargada sobre la revisión del proceso de Inducción Institucional. Quedó pendiente que el área confirme si la información del módulo 3 es correcta y me envíe el contenido del módulo 4; estoy a la espera de que me lo compartan.
+
+============================================================
+FECHA: Miercoles, 09 de diciembre de 2026
+============================================================
+
+AVANCES DEL DÍA
+- Se apoyó a un compañero de Talento Humano con el reporte comparativo entregado el lunes 07 de diciembre. Se le explicó cómo funciona la fórmula y cómo agregar docentes al reporte; además, se ingresaron los nuevos docentes que ya contaban con autoevaluación para que quedaran incluidos en los cálculos.
+- Se corrigió un error de configuración de SQLAlchemy: el modelo de Personas no se estaba cargando y el ORM no podía resolver sus relaciones. La carga quedó integrada al flujo normal del módulo, siguiendo el patrón de sus servicios y rutas.
+- Se implementó el CRUD de Personas con formularios, repositorio, servicios, rutas, búsqueda, paginación, relaciones con ciudades y catálogos, y desactivación lógica.
+- Se contrastó el modelo con la tabla real de la base de datos y se ajustó el campo de nombre y los límites de los nombres para que coincidan con el esquema existente.
+- Se trasladó al archivo `people.js` la lógica para completar y abrir los modales de creación y edición, dejando en la plantilla únicamente los datos necesarios para inicializarlos.
+- Se ajustó el menú lateral para evitar que el módulo aparezca duplicado como “Personas” y “people”; se conserva la opción “Personas”.
+- Se rediseñó el alta de usuarios para preguntar primero si se desea asociar una persona. Al elegir “Sí”, se muestra al comienzo un selector con búsqueda que consulta personas activas; al seleccionar una, se completa el campo de nombre del usuario con el nombre completo de la persona.
+- Se agregó a la edición de usuarios la posibilidad de cambiar o quitar la persona asociada. Si la persona asociada actualmente fue desactivada, se conserva la relación existente, pero no se ofrece como una nueva asociación.
+- Se validó en el servicio que las asociaciones nuevas correspondan a personas activas y se agregó la relación ORM entre usuarios y personas para recuperar la asociación desde el listado.
+- Se amplió la cobertura de pruebas para el autollenado del nombre, el cambio y retiro de la asociación y la conservación de una persona actualmente inactiva.
+- Se unificaron la búsqueda y selección de personas en un solo campo filtrable, tanto al crear como al editar usuarios.
+- Se ajustó el flujo de creación para abrir automáticamente la edición del usuario recién creado y permitir asignarle sus roles.
+- Se crearon los modelos ORM de Cargos (`HcmCargos`) y Nivel de contribución (`HcmNivelContribucion`), con sus datos principales, estado, auditoría y relaciones declaradas.
+
+VERIFICACIÓN
+- Pasaron las pruebas del CRUD de Personas y las de control de acceso relacionadas con el menú.
+- Se comprobó la carga de la lista de Personas contra la base de datos configurada y la sintaxis de `people.js`.
+- Pasaron las 102 pruebas de la suite completa después de los cambios en Usuarios. También se validaron la sintaxis de `usuarios.js` y la compilación de los módulos Python modificados.
+
+PENDIENTE DE VALIDACIÓN
+- Revisar la referencia de la clave foránea entre Cargos y Nivel de contribución: el modelo de Cargos apunta a `hcm_nivel_contribucion`, mientras el modelo de Nivel de contribución declara la tabla `cfg_nivel_contribucion`. Confirmar el nombre correcto en el esquema antes de validar esa relación.
+
+============================================================
+FECHA: Miercoles, 10 de diciembre de 2026
+============================================================

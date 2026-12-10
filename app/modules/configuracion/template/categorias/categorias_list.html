@@ -1,0 +1,124 @@
+{% extends 'layout/loyout_base.html' %}
+{% block title %}SGD | Categorias{% endblock %}
+
+{% block body %}
+<main id="categoriaPage"
+    data-open-create-modal="{{ 'true' if abrir_modal_creacion else 'false' }}"
+    data-open-edit-modal="{{ 'true' if abrir_modal_edicion else 'false' }}">
+    {# El script usa estas banderas para abrir modales después de validar el POST. #}
+    <div class="cabecera periodos-cabecera">
+        <div>
+            <span class="periodos-eyebrow">Configuración</span>
+            <h1 class="text-truncate">Categorias</h1>
+            <p class="periodos-description">Consulta y administra las Categorias disponibles en el sistema.</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">Categorias</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="contenedor">
+        <div class="card periodos-card">
+            <div class="card-header periodos-toolbar">
+                <div class="periodos-title">
+                    <span class="material-symbols-rounded periodos-icon">sell</span>
+                    <div>
+                        <h2>Listado de Categorias</h2>
+                        <small id="categoriasResultado">
+                            {{ pagination.items|length }} de {{ pagination.total }} registros
+                        </small>
+                    </div>
+                </div>
+                <div class="periodos-actions">
+                    <form class="periodos-search" method="get"
+                        action="{{ url_for('configuracion.categorias.list_categorias') }}" data-table-search>
+                        <button class="table-search-button" type="submit" aria-label="Buscar Categorias">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                        <input id="buscarCategoria" name="q" type="search" value="{{ search_query }}"
+                            placeholder="Buscar categoria..." autocomplete="off" aria-label="Buscar Categorias">
+                    </form>
+                    <button type="button" class="btn btn-periodo" data-bs-toggle="modal"
+                        data-bs-target="#crearCategoriaModal">
+                        <i class="fas fa-plus"></i> Nueva categoria
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body table-wrapper">
+                <table id="categoriasTable" class="table tabla-app align-middle">
+                    <thead>
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Nombre</th>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for categoria in categorias %}
+                        <tr data-categoria-row>
+                            {# Se muestran los metadatos de categoría con el estado activo. #}
+                            <td class="align-middle">{{ pagination.first + loop.index0 }}</td>
+                            <td class="align-middle">{{ categoria.nombre }}</td>
+                            <td class="align-middle text-center">{{ categoria.codigo or '—' }}</td>
+                            <td class="align-middle text-center">{{ categoria.descripcion or '—' }}</td>
+                            <td class="align-middle text-center">
+                                <span class="material-symbols-rounded"
+                                    style="color: {{ '#16a34a' if categoria.activo else '#dc2626' }};"
+                                    title="{{ 'Activo' if categoria.activo else 'Inactivo' }}">
+                                    {{ 'check_circle' if categoria.activo else 'cancel' }}
+                                </span>
+                                <span class="visually-hidden">
+                                    {{ 'Activo' if categoria.activo else 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-center">
+                                {# Los datos del botón son la fuente del formulario de edición. #}
+                                <button type="button" class="btn btn-sm btn-warning btn-editar-categoria"
+                                    data-bs-toggle="modal" data-bs-target="#editarCategoriaModal"
+                                    data-categoria-url="{{ url_for('configuracion.categorias.edit_categoria', categoria_id=encode_id(categoria.id_categoria), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+                                    data-categoria-id="{{ encode_id(categoria.id_categoria) }}"
+                                    data-categoria-nombre="{{ categoria.nombre }}"
+                                    data-categoria-codigo="{{ categoria.codigo or '' }}"
+                                    data-categoria-descripcion="{{ categoria.descripcion or '' }}"
+                                    data-categoria-activo="{{ 'true' if categoria.activo else 'false' }}"
+                                    aria-label="Editar {{ categoria.nombre }}">
+                                    <span class="material-symbols-rounded">edit</span>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="tabla-empty">
+                                <i class="fas fa-{{ 'magnifying-glass' if search_query else 'earth-americas' }}"></i>
+                                <strong>
+                                    {{ 'No encontramos Categorias con esa búsqueda' if search_query else 'No hay Categorias registrados' }}
+                                </strong>
+                                <span>
+                                    {{ 'Prueba con otro nombre, código o estado.' if search_query else 'Agrega un país para comenzar.' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include 'partials/pagination.html' %}
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block page_modals %}
+    {# Los formularios viven en una plantilla parcial para mantener limpio el listado. #}
+    {% include 'categorias/categorias_modal.html' %}
+{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('configuracion.static', filename='categorias/categorias.js') }}"></script>
+{% endblock %}

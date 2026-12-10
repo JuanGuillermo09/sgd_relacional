@@ -1,0 +1,128 @@
+{% extends 'layout/loyout_base.html' %}
+{% block title %}SGD | Lista de Valores{% endblock %}
+
+{% block body %}
+<main id="listaValoresPage" data-open-create-modal="{{ 'true' if abrir_modal_creacion else 'false' }}"
+    data-open-edit-modal="{{ 'true' if abrir_modal_edicion else 'false' }}">
+    {# El estado enviado por la ruta determina si se vuelve a abrir alta o edición. #}
+    <div class="cabecera periodos-cabecera">
+        <div>
+            <span class="periodos-eyebrow">Configuración</span>
+            <h1 class="text-truncate">Lista de valores</h1>
+            <p class="periodos-description">Consulta y administra los valores agrupados por categoría.</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">Lista de valores</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="contenedor">
+        <div class="card periodos-card">
+            <div class="card-header periodos-toolbar">
+                <div class="periodos-title">
+                    <span class="material-symbols-rounded periodos-icon">checklist</span>
+                    <div>
+                        <h2>Listado de listas de valores</h2>
+                        <small id="listaValoresResultado">
+                            {{ pagination.items|length }} de {{ pagination.total }} registros
+                        </small>
+                    </div>
+                </div>
+                <div class="periodos-actions">
+                    <form class="periodos-search" method="get"
+                        action="{{ url_for('configuracion.lista_valores.lista_valores') }}" data-table-search>
+                        <button class="table-search-button" type="submit" aria-label="Buscar valores">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                        <input id="buscarValor" name="q" type="search" value="{{ search_query }}"
+                            placeholder="Buscar valores..." autocomplete="off" aria-label="Buscar valores">
+                    </form>
+                    <button type="button" class="btn btn-periodo" data-bs-toggle="modal"
+                        data-bs-target="#crearListaValoresModal">
+                        <i class="fas fa-plus"></i> Nuevo valor
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body table-wrapper">
+                <table id="listaValoresTable" class="table tabla-app align-middle">
+                    <thead>
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Categoría</th>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Descripcion</th>
+                            <th>Orden</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for lista_valor in lista_valores %}
+                        <tr data-lista-valor-row>
+                            {# El valor incluye la categoría relacionada, el orden y su estado. #}
+                            <td class="align-middle">{{ pagination.first + loop.index0 }}</td>
+                            <td class="align-middle">{{ lista_valor.categoria.nombre }}</td>
+                            <td class="align-middle text-center">{{ lista_valor.codigo or '—' }}</td>
+                            <td class="align-middle">{{ lista_valor.nombre }}</td>
+                            <td class="align-middle">{{ lista_valor.descripcion or '—' }}</td>
+                            <td class="align-middle text-center">{{ lista_valor.orden if lista_valor.orden is not none else '—' }}</td>
+                            <td class="align-middle text-center">
+                                <span class="material-symbols-rounded"
+                                    style="color: {{ '#16a34a' if lista_valor.activo else '#dc2626' }};"
+                                    title="{{ 'Activo' if lista_valor.activo else 'Inactivo' }}">
+                                    {{ 'check_circle' if lista_valor.activo else 'cancel' }}
+                                </span>
+                                <span class="visually-hidden">
+                                    {{ 'Activo' if lista_valor.activo else 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-center">
+                                {# El botón expone los campos que lista_valores.js carga en el modal. #}
+                                <button type="button" class="btn btn-sm btn-warning btn-editar-lista-valores"
+                                    data-bs-toggle="modal" data-bs-target="#editarListaValoresModal"
+                                    data-lista-valores-url="{{ url_for('configuracion.lista_valores.editar_valor', valor_id=encode_id(lista_valor.id_valor), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+                                    data-lista-valores-nombre="{{ lista_valor.nombre }}"
+                                    data-lista-valores-id-categoria="{{ lista_valor.id_categoria }}"
+                                    data-lista-valores-codigo="{{ lista_valor.codigo or '' }}"
+                                    data-lista-valores-descripcion="{{ lista_valor.descripcion or '' }}"
+                                    data-lista-valores-orden="{{ lista_valor.orden if lista_valor.orden is not none else '' }}"
+                                    data-lista-valores-activo="{{ 'true' if lista_valor.activo else 'false' }}"
+                                    aria-label="Editar {{ lista_valor.nombre }}">
+                                    <span class="material-symbols-rounded">edit</span>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="tabla-empty">
+                                <i class="fas fa-{{ 'magnifying-glass' if search_query else 'location-dot' }}"></i>
+                                <strong>
+                                    {{ 'No encontramos valores con esa búsqueda' if search_query else 'No hay valores registrados' }}
+                                </strong>
+                                <span>
+                                    {{ 'Prueba con otro nombre, código o categoría.' if search_query else 'Agrega un valor para comenzar.' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include 'partials/pagination.html' %}
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block page_modals %}
+{# La plantilla parcial contiene los formularios de creación y edición. #}
+{% include 'lista_valores/valores_modal.html' %}
+{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('configuracion.static', filename='lista_valores/lista_valores.js') }}"></script>
+{% endblock %}

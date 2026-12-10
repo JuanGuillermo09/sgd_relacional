@@ -1,0 +1,193 @@
+/* Estilos compartidos por los modales de los módulos de la aplicación. */
+.modal-content {
+    overflow: hidden;
+    border: 1px solid #ece8f2;
+    border-radius: 1.15rem;
+    box-shadow: 0 24px 70px rgba(44, 28, 68, 0.2);
+}
+
+.modal-header {
+    /* El encabezado agrupa título, icono y botón de cierre. */
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #eeeaf4;
+    background: linear-gradient(120deg, #fff 20%, #faf6ff 100%);
+}
+
+.modal-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.modal-icon {
+    display: grid;
+    width: 2.8rem;
+    height: 2.8rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 0.9rem;
+    background: linear-gradient(135deg, #f0e6ff, #fde7f3);
+    color: #963fd0;
+}
+
+.modal-icon .material-symbols-rounded {
+    font-size: 1.55rem;
+}
+
+.modal-header .modal-title {
+    margin: 0;
+    color: #302b47;
+    font-size: 1.2rem;
+    font-weight: 750;
+}
+
+.modal-heading p {
+    margin: 0.25rem 0 0;
+    color: #818092;
+    font-size: 0.9rem;
+}
+
+.modal-header .btn-close {
+    padding: 0.65rem;
+    border-radius: 0.65rem;
+}
+
+.modal-body {
+    padding: 1.35rem 1.5rem 1.5rem;
+}
+
+.modal-footer {
+    gap: 0.65rem;
+    padding: 1rem 1.5rem 1.25rem;
+    border-top: 1px solid #eeeaf4;
+    background: #fff;
+}
+
+.modal-content .form-label {
+    /* Unifica la jerarquía visual de los campos dentro de cualquier modal. */
+    margin-bottom: 0.45rem;
+    color: #403957;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.modal-content .form-control,
+.modal-content .form-select {
+    min-height: 2.8rem;
+    border-color: #e4dfeb;
+    border-radius: 0.7rem;
+    background-color: #fdfcff;
+}
+
+.modal-content textarea.form-control {
+    min-height: auto;
+}
+
+.modal-content .form-control:focus,
+.modal-content .form-select:focus {
+    border-color: #c084fc;
+    background-color: #fff;
+    box-shadow: 0 0 0 0.2rem rgba(168, 85, 247, 0.12);
+}
+
+.user-photo-preview {
+    width: 5.5rem;
+    height: 5.5rem;
+    border: 2px solid #e8e3ee;
+    border-radius: 50%;
+    background: #fff;
+    object-fit: cover;
+}
+
+.modal-content .form-check-input:checked {
+    border-color: #963fd0;
+    background-color: #963fd0;
+}
+
+.modal-content .status-field {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.55rem;
+    row-gap: 0.2rem;
+    min-height: 2.8rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #e8e3ee;
+    border-radius: 0.7rem;
+    background: #fbfaff;
+}
+
+.modal-content .status-field .form-check-input {
+    grid-row: span 2;
+    margin: 0;
+    accent-color: #9c4dcc;
+}
+
+.modal-content .status-field .form-check-label {
+    color: #403957;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.modal-content .status-field small {
+    color: #898597;
+    font-size: 0.75rem;
+}
+
+.modal-content .status-field > .text-danger {
+    grid-column: 2;
+}
+
+.modal-content .status-field--edit {
+    width: min(100%, 340px);
+}
+
+.modal-content .btn {
+    min-height: 2.55rem;
+    border-radius: 0.7rem;
+    font-weight: 700;
+}
+
+.modal-content .btn-primary {
+    /* Aplica la paleta institucional a la acción principal. */
+    border-color: transparent;
+    background: linear-gradient(110deg, #a855f7, #ec4899);
+    color: #fff;
+}
+
+.modal-content .btn-primary:hover,
+.modal-content .btn-primary:focus-visible {
+    border-color: transparent;
+    background: linear-gradient(110deg, #9333ea, #db2777);
+    color: #fff;
+}
+
+.modal-content .btn-secondary {
+    border-color: #e1dce8;
+    background: #fff;
+    color: #575166;
+}
+
+.modal-content .btn-secondary:hover,
+.modal-content .btn-secondary:focus-visible {
+    border-color: #cbb4db;
+    background: #faf7fd;
+    color: #403957;
+}
+
+@media (max-width: 576px) {
+    /* Reduce los márgenes internos para aprovechar mejor pantallas pequeñas. */
+    .modal-header {
+        padding: 1rem;
+    }
+
+    .modal-body {
+        padding: 1rem;
+    }
+
+    .modal-footer {
+        padding: 0.85rem 1rem 1rem;
+    }
+}

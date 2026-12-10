@@ -1,0 +1,8 @@
+{# Serializa los mensajes flash para que alerts.js los muestre con SweetAlert2. #}
+{% with messages = get_flashed_messages(with_categories=True) %}
+    {% if messages %}
+        <script id="flash-messages" type="application/json">
+            {{ messages | tojson }}
+        </script>
+    {% endif %}
+{% endwith %}

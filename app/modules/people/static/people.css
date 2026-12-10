@@ -1,0 +1,17 @@
+.people-table {
+    min-width: 1050px;
+}
+
+.people-table form {
+    display: inline-flex;
+}
+
+.people-table .material-symbols-rounded {
+    vertical-align: middle;
+}
+
+@media (max-width: 767.98px) {
+    .people-table {
+        min-width: 900px;
+    }
+}

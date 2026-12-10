@@ -1,0 +1,122 @@
+<div class="modal fade" id="crearRolModal" tabindex="-1"
+    aria-labelledby="crearRolModalLabel" aria-hidden="true">
+    {# El formulario de creación usa su propia instancia y comparte el selector de permisos. #}
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+        <div class="modal-content role-admin-modal">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">shield_person</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title" id="crearRolModalLabel">Crear un rol</h1>
+                        <p>Define el perfil y las acciones que podrá realizar.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('configuracion.roles.list_roles') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="role-form-fields">
+                        <div>
+                            {{ form.nombre.label(class="form-label") }}
+                            {{ form.nombre(class="form-control", maxlength="100", required=true, placeholder="Ej. Consulta académica") }}
+                            {% for error in form.nombre.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="status-field">
+                            {{ form.activo(class="form-check-input") }}
+                            {{ form.activo.label(class="form-check-label") }}
+                            <small>Los roles inactivos no conceden acceso.</small>
+                        </div>
+                    </div>
+                    <div class="role-description-field">
+                        {{ form.descripcion.label(class="form-label") }}
+                        {{ form.descripcion(class="form-control", maxlength="255", rows="2", placeholder="Describe brevemente el propósito de este rol") }}
+                        {% for error in form.descripcion.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% set permission_field = form.permisos %}
+                    {% set permission_picker_label_id = "crearRolPermisosLabel" %}
+                    {% include 'roles/permission_picker.html' %}
+                    <div class="role-modal-actions">
+                        <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-periodo">
+                            <span class="material-symbols-rounded">save</span>
+                            Guardar rol
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editarRolModal" tabindex="-1"
+    aria-labelledby="editarRolModalLabel" aria-hidden="true">
+    {# El modal de edición se completa desde la fila y publica el formulario en su endpoint. #}
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+        <div class="modal-content role-admin-modal">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">manage_accounts</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title" id="editarRolModalLabel">Editar rol</h1>
+                        <p>Actualiza sus datos y selecciona sus permisos.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editarRolForm" method="POST"
+                    data-edit-url="{{ url_for('configuracion.roles.edit_rol', rol_id=encode_id(rol_id), page=pagination.page if rol_id else None, q=search_query or None) if rol_id else '' }}">
+                    {{ edit_form.csrf_token }}
+                    <div class="mb-3">
+                        <label class="form-label" for="editarRolNombre">Nombre</label>
+                        <input id="editarRolNombre" name="nombre" class="form-control"
+                                maxlength="100" value="{{ edit_form.nombre.data or '' }}"
+                                placeholder="Ej. Consulta académica" required>
+                        {% for error in edit_form.nombre.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="role-description-field">
+                        <label class="form-label" for="editarRolDescripcion">Descripción</label>
+                        <textarea id="editarRolDescripcion" name="descripcion" class="form-control"
+                            maxlength="255" rows="2"
+                            placeholder="Describe brevemente el propósito de este rol">{{ edit_form.descripcion.data or '' }}</textarea>
+                        {% for error in edit_form.descripcion.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="status-field status-field--edit">
+                        <input id="editarRolActivo" name="activo" class="form-check-input"
+                            type="checkbox" {{ 'checked' if edit_form.activo.data else '' }}>
+                        <label class="form-check-label" for="editarRolActivo">Activo</label>
+                        <small>Los roles inactivos no conceden acceso.</small>
+                        {% for error in edit_form.activo.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% set permission_field = edit_form.permisos %}
+                    {% set permission_picker_label_id = "editarRolPermisosLabel" %}
+                    {% include 'roles/permission_picker.html' %}
+                    <div class="role-modal-actions">
+                        <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-periodo">
+                            <span class="material-symbols-rounded">save</span>
+                            Guardar cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,23 @@
+{% extends "errors/base.html" %}
+{% block title %}SGD | Acceso denegado{% endblock %}
+
+{% block body %}
+<section class="error-card" aria-labelledby="error-title">
+    <p class="error-code" aria-hidden="true">403</p>
+    <p class="error-label">Acceso restringido</p>
+    <h1 id="error-title">No tienes permiso para entrar</h1>
+    <p class="error-description">
+        No cuentas con autorización para acceder a esta página.
+        Si crees que es un error, contacta con el administrador.
+    </p>
+    <div class="error-actions">
+        <a class="error-button error-button-primary" href="{{ url_for('inicio.inicio') }}">
+            Ir al inicio
+        </a>
+        <button class="error-button error-button-secondary" type="button"
+            onclick="window.history.back()">
+            Volver atrás
+        </button>
+    </div>
+</section>
+{% endblock %}

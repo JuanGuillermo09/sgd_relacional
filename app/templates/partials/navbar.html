@@ -1,0 +1,104 @@
+
+<nav >
+    <div class="navbar nav-top container-fluid d-flex">
+
+        <div class="marca text-truncate">
+
+            <a class="menu-toggle" id="btnToggle" href="#"
+                aria-expanded="true"
+                aria-label="Ocultar menú">
+
+                <span class="material-symbols-rounded">menu</span>
+
+                <span class="fw-bold nombre-marca-d">
+                    {{ NOMBRE_MARCA_D }}
+                </span>
+
+                <span class="fw-bold nombre-marca-m">
+                    {{ NOMBRE_MARCA_M }}
+                </span>
+
+            </a>
+        </div>
+
+        <div class="d-flex text-white gap-2 align-items-center">
+
+            <!-- Inicio -->
+            <div class="icono px-1">
+                <a class="dropdown-item" href="{{ url_for('panel.panel') }}">
+                    <span class="material-symbols-rounded">home</span>
+                </a>
+            </div>
+
+            <!-- Notificaciones -->
+            <div class="icono px-1">
+                <a class="dropdown-item"
+                    href="{{ url_for('panel.panel') }}"
+                    data-modal
+                    data-title="Notificaciones"
+                    data-tipo="notificaciones">
+
+                    <span class="material-symbols-rounded">notifications</span>
+                </a>
+            </div>
+
+            <!-- Perfil -->
+            <div class="dropdown icono px-1">
+
+                <a class="dropdown-toggle text-white text-decoration-none caret"
+                    href=""
+                    data-bs-toggle="dropdown">
+
+                    <span class="material-symbols-rounded">account_circle</span>
+                </a>
+
+                <ul class="dropdown-menu dropdown-menu-end">
+
+                    <li>
+                        <div class="dropdown-header py-1 text-center">
+
+                            <img src="{{ safe_url_for('static', filename='uploads/' + user_image, v=image_version(user_image)) }}"
+                                class="profile-photo-nav" loading="lazy">
+
+                            <p class="text-wrap text-break mt-2 mb-0">
+                                {{ user_login | upper }}
+                            </p>
+
+                        </div>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+                        <a class="dropdown-item"
+                            href="{{ url_for('panel.panel') }}"
+                            data-modal
+                            data-title="Editar perfil"
+                            data-tipo="perfil">
+
+                            <span class="material-symbols-rounded">edit</span>
+                            Editar Perfil
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+                        <a class="dropdown-item"
+                            href="{{ safe_url_for('auth.logout') }}"
+                            data-modal
+                            data-title="Cerrar Sesión"
+                            data-tipo="logout"
+                            >
+
+                            <span class="material-symbols-rounded" >logout</span>
+                            Cerrar Sesión
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</nav>

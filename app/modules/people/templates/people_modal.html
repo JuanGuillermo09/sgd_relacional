@@ -1,0 +1,175 @@
+<div class="modal fade" id="crearPersonaModal" tabindex="-1"
+    aria-labelledby="crearPersonaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">person_add</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="crearPersonaModalLabel">Nueva persona</h1>
+                        <p>Registra la información personal y sus datos relacionados.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="crearPersonaForm" method="post" action="{{ url_for('people.create_person') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.p_nombre.label(class="form-label") }}
+                            {{ form.p_nombre(class="form-control", maxlength="25", autocomplete="given-name") }}
+                            {% for error in form.p_nombre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.s_nombre.label(class="form-label") }}
+                            {{ form.s_nombre(class="form-control", maxlength="25", autocomplete="additional-name") }}
+                            {% for error in form.s_nombre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.p_apellido.label(class="form-label") }}
+                            {{ form.p_apellido(class="form-control", maxlength="25", autocomplete="family-name") }}
+                            {% for error in form.p_apellido.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.s_apellido.label(class="form-label") }}
+                            {{ form.s_apellido(class="form-control", maxlength="25") }}
+                            {% for error in form.s_apellido.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.f_nacimiento.label(class="form-label") }}
+                            {{ form.f_nacimiento(class="form-control") }}
+                            {% for error in form.f_nacimiento.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.l_nacimiento.label(class="form-label") }}
+                            {{ form.l_nacimiento(class="form-select") }}
+                            {% for error in form.l_nacimiento.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.genero.label(class="form-label") }}
+                            {{ form.genero(class="form-select") }}
+                            {% for error in form.genero.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.gs_rh.label(class="form-label") }}
+                            {{ form.gs_rh(class="form-select") }}
+                            {% for error in form.gs_rh.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.estado_civil.label(class="form-label") }}
+                            {{ form.estado_civil(class="form-select") }}
+                            {% for error in form.estado_civil.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="status-field mb-3">
+                        {{ form.activo(class="form-check-input") }}
+                        {{ form.activo.label(class="form-check-label") }}
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar persona</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editarPersonaModal" tabindex="-1"
+    aria-labelledby="editarPersonaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">manage_accounts</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="editarPersonaModalLabel">Editar persona</h1>
+                        <p>Actualiza los datos de la persona seleccionada.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editarPersonaForm" method="post">
+                    {{ edit_form.csrf_token }}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarPersonaPNombre">Primer nombre</label>
+                            <input id="editarPersonaPNombre" name="p_nombre" class="form-control" maxlength="25" required>
+                            {% for error in edit_form.p_nombre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarPersonaSNombre">Segundo nombre</label>
+                            <input id="editarPersonaSNombre" name="s_nombre" class="form-control" maxlength="25">
+                            {% for error in edit_form.s_nombre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarPersonaPApellido">Primer apellido</label>
+                            <input id="editarPersonaPApellido" name="p_apellido" class="form-control" maxlength="25" required>
+                            {% for error in edit_form.p_apellido.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarPersonaSApellido">Segundo apellido</label>
+                            <input id="editarPersonaSApellido" name="s_apellido" class="form-control" maxlength="25">
+                            {% for error in edit_form.s_apellido.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarPersonaNacimiento">Fecha de nacimiento</label>
+                            <input id="editarPersonaNacimiento" name="f_nacimiento" type="date" class="form-control">
+                            {% for error in edit_form.f_nacimiento.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarPersonaCiudad">Ciudad de nacimiento</label>
+                            <select id="editarPersonaCiudad" name="l_nacimiento" class="form-select">
+                                {% for value, label in edit_form.l_nacimiento.choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            {% for error in edit_form.l_nacimiento.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarPersonaGenero">Género</label>
+                            <select id="editarPersonaGenero" name="genero" class="form-select">
+                                {% for value, label in edit_form.genero.choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            {% for error in edit_form.genero.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarPersonaGsRh">Grupo sanguíneo y RH</label>
+                            <select id="editarPersonaGsRh" name="gs_rh" class="form-select">
+                                {% for value, label in edit_form.gs_rh.choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            {% for error in edit_form.gs_rh.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarPersonaEstadoCivil">Estado civil</label>
+                            <select id="editarPersonaEstadoCivil" name="estado_civil" class="form-select">
+                                {% for value, label in edit_form.estado_civil.choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            {% for error in edit_form.estado_civil.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="status-field mb-3">
+                        <input id="editarPersonaActiva" name="activo" class="form-check-input" type="checkbox">
+                        <label class="form-check-label" for="editarPersonaActiva">Persona activa</label>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

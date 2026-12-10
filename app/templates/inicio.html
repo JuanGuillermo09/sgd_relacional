@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SGD | Sistema de Gestión del Desempeño</title>
+
+    <link rel="shortcut icon" type="image/x-icon"
+          href="{{ url_for('static', filename='img/favicon.ico') }}">
+
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap/css/bootstrap.min.css') }}">
+    <!-- SweetAlert2 local para mostrar mensajes posteriores al inicio o cierre de sesión. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='sweetalert2/sweetalert2.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/alerts.css') }}">
+
+
+{% block css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/inicio.css') }}">
+{% endblock %}
+</head>
+
+<body>
+
+{% include 'partials/notifications.html' %}
+
+<div class="main-container d-flex flex-column">
+
+    <div class="glow glow-purple"></div>
+    <div class="glow glow-pink"></div>
+
+    <!-- Navbar -->
+    <nav class="container py-4 position-relative">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <div class="brand">S<span>G</span>D</div>
+                <small class="text-white-50">
+                    Sistema de Gestión del Desempeño
+                </small>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <main class="container flex-grow-1 d-flex align-items-center py-4 position-relative">
+
+        <div class="row w-100 align-items-center">
+            <div class="col-12 col-lg-10 col-xl-9">
+
+                <section class="hero">
+
+                    <div class="tag mb-4">
+                        <span></span>
+                        COMUNIDAD BONAVENTURIANA
+                    </div>
+
+                    <h1 class="hero-title mb-4">
+                        Área donde la comunidad  
+                        <span>bonaventuriana</span>
+                        realiza actividades para el crecimiento de todos.
+                    </h1>
+
+                    <!-- <p class="hero-description mb-5">
+                        Un espacio diseñado para fortalecer el desarrollo,
+                        reconocer el talento y promover el crecimiento
+                        de toda la comunidad bonaventuriana.
+                    </p> -->
+
+                    <!-- Envía al login que pertenece al módulo de autenticación. -->
+                    <a href="{{ url_for('auth.login') }}"
+                       class="btn btn-sgd btn-lg">
+                        Iniciar sesión
+                        <span class="ms-2">→</span>
+                    </a>
+
+                </section>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="container py-4 position-relative">
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+            <small class="text-white-50">
+                SISTEMA DE GESTIÓN DEL DESEMPEÑO
+            </small>
+            <small class="text-white-50">
+                COMUNIDAD BONAVENTURIANA
+            </small>
+        </div>
+    </footer>
+
+</div>
+
+{% if limpiar_chatbot|default(false) %}
+<script>
+    // El servidor ya redirigió a la portada; aquí solo se limpia el estado local del chatbot.
+    try {
+        for (let indice = localStorage.length - 1; indice >= 0; indice--) {
+            const clave = localStorage.key(indice);
+
+            if (clave && clave.indexOf('sgd-chatbot-') === 0) {
+                localStorage.removeItem(clave);
+            }
+        }
+    } catch (error) {
+        console.error('No se pudo borrar el estado del chatbot.', error);
+    }
+</script>
+{% endif %}
+
+<script src="{{ url_for('static', filename='bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='sweetalert2/sweetalert2.all.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+
+</body>
+</html>

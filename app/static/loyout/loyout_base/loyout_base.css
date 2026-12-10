@@ -1,0 +1,637 @@
+
+/* ============================================================
+   SGD - SISTEMA DE GESTIÓN DOCUMENTAL
+   ARCHIVO: loyout_base.css
+
+   CONTIENE:
+   1. Variables globales.
+   2. Configuración general.
+   3. Fondo de la aplicación.
+   4. Sidebar.
+   5. Perfil del usuario en el sidebar.
+   6. Menú principal y submenús.
+   7. Navbar.
+   8. Botón para contraer el sidebar.
+   9. Área de contenido.
+   10. Footer.
+   11. Iconos Google Material Symbols.
+   12. Menú desplegable del usuario.
+   13. Diseño responsive.
+   ============================================================ */
+
+
+/* ============================================================
+   1. VARIABLES GLOBALES
+   Estas variables definen los colores y dimensiones
+   utilizados en toda la aplicación.
+   ============================================================ */
+
+:root {
+    --sidebar-width: 290px;
+    --sgd-primary: #a855f7;
+    --sgd-secondary: #ec4899;
+    --sidebar-bg: rgba(255, 255, 255, 0.96);
+    --sidebar-hover: #f5edff;
+    --sidebar-text: #30313d;
+    --sidebar-muted: #6b7280;
+    --page-bg: #f8f9fc;
+    --border-color: #e8e8f0;
+}
+
+
+/* ============================================================
+   2. CONFIGURACIÓN GENERAL
+   Aplica a todos los elementos HTML de la aplicación.
+   ============================================================ */
+
+/* Incluye padding y bordes dentro del tamaño de los elementos. */
+* {
+    box-sizing: border-box;
+}
+
+/* Altura mínima del documento y del cuerpo. */
+html,
+body {
+    min-height: 100%;
+}
+
+/* Configuración general del cuerpo de la aplicación. */
+body {
+    position: relative;
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden;
+    color: var(--sidebar-text);
+    font-family: "Inter", "Segoe UI", sans-serif;
+    background:
+        linear-gradient(rgba(250, 249, 255, 0.78), rgba(255, 247, 251, 0.78)),
+        url("/static/img/fondo1.png") center / cover no-repeat fixed;
+}
+
+
+/* ============================================================
+   3. DECORACIÓN DEL FONDO
+   Pertenece al pseudo-elemento body::after.
+   Muestra la imagen decorativa de la mariposa.
+   ============================================================ */
+
+body::after {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1rem;
+    z-index: 0;
+    width: 180px;
+    height: 180px;
+    background: url("/static/img/Mariposa-GIF.gif") center / contain no-repeat;
+    content: "";
+    opacity: 0.9;
+    pointer-events: none;
+    transform: rotate(20deg);
+}
+
+
+/* ============================================================
+   4. SIDEBAR - MENÚ LATERAL
+   Pertenece a:
+   <aside class="sidebar" id="sidebarMenu">
+   ============================================================ */
+
+.sidebar,
+#sidebarMenu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1040;
+    display: flex;
+    flex-direction: column;
+    width: var(--sidebar-width);
+    min-height: 100vh;
+    overflow-y: auto;
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    border: 1px solid #eeeaf5;
+    border-radius: 0 18px 18px 0;
+    box-shadow: 8px 0 30px rgba(79, 49, 112, 0.1);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Contenedor interno del sidebar. */
+.menu-content {
+    width: 100%;
+    padding: 1rem;
+}
+
+
+/* ============================================================
+   5. PERFIL DEL USUARIO EN EL SIDEBAR
+   Pertenece a:
+   .profile-section
+   .profile-photo
+   .profile-name
+   ============================================================ */
+
+/* Contenedor de la fotografía y el nombre. */
+.profile-section {
+    padding: 0.75rem 0.5rem 1.25rem;
+    text-align: center;
+    border-bottom: 1px solid #eeeaf5;
+}
+
+/* Fotografía del usuario. */
+.profile-photo {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 0.65rem;
+    object-fit: cover;
+    border: 3px solid rgba(232, 121, 249, 0.75);
+    box-shadow: 0 8px 25px rgba(168, 85, 247, 0.28);
+    border-radius: 50%;
+}
+
+/* Nombre del usuario debajo de la fotografía. */
+.profile-name {
+    margin: 0;
+    color: var(--sidebar-text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+
+/* ============================================================
+   6. MENÚ PRINCIPAL Y SUBMENÚS
+   Pertenece a:
+   .sidebar-menu
+   .nav-link
+   .submenu-toggle
+   .submenu
+   ============================================================ */
+
+/* Espaciado superior del menú principal. */
+.sidebar-menu {
+    padding: 1rem 0 0;
+}
+
+/* Enlaces principales y botones que despliegan submenús. */
+.sidebar-menu .nav-link,
+.sidebar-menu .submenu-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 0;
+    border-radius: 0.55rem;
+    background: transparent;
+    color: var(--sidebar-text);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    cursor: pointer;
+}
+
+/* Efecto hover y estado activo de las opciones. */
+.sidebar-menu .nav-link:hover,
+.sidebar-menu .submenu-toggle:hover {
+    background: var(--sidebar-hover);
+    color: #7c3aed;
+}
+
+/* El módulo actual destaca con el degradado institucional. */
+.sidebar-menu .nav-link.active:not(.submenu-toggle) {
+    background: linear-gradient(110deg, var(--sgd-primary), var(--sgd-secondary));
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 6px 15px rgba(168, 85, 247, 0.22);
+}
+
+.sidebar-menu .nav-link.active:not(.submenu-toggle) .material-symbols-rounded {
+    color: #fff;
+}
+
+/* Los menús padres activos se mantienen en tonos suaves de la misma paleta. */
+.sidebar-menu .nav-link.submenu-toggle.active {
+    background: linear-gradient(
+        110deg,
+        rgba(168, 85, 247, 0.12),
+        rgba(236, 72, 153, 0.12)
+    );
+    color: #7c3aed;
+    font-weight: 600;
+}
+
+/* Iconos de los enlaces del menú lateral. */
+.sidebar-menu .nav-link i,
+.sidebar-menu .submenu-toggle i,
+.sidebar-menu .nav-link .material-symbols-rounded,
+.sidebar-menu .submenu-toggle .material-symbols-rounded {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.2rem;
+    min-width: 1.2rem;
+    color: var(--sgd-primary);
+    text-align: center;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+/* Contenedor de los submenús. */
+.submenu {
+    display: block;
+    margin: 0.25rem 0 0.5rem 1.1rem;
+    padding-left: 0.65rem;
+    border-left: 1px solid #eeeaf5;
+}
+
+.submenu[hidden] {
+    display: none;
+}
+
+.submenu-toggle .arrow {
+    transition: transform 0.2s ease;
+}
+
+.submenu-toggle[aria-expanded="true"] .arrow {
+    transform: rotate(-90deg);
+}
+
+/* Enlaces internos de los submenús. */
+.submenu .nav-link {
+    padding: 0.55rem 0.75rem;
+    color: var(--sidebar-muted);
+    font-size: 0.94rem;
+}
+
+
+/* ============================================================
+   7. ESTRUCTURA PRINCIPAL
+   Pertenece a:
+   <main>
+   ============================================================ */
+
+/* Área principal situada a la derecha del sidebar. */
+main {
+    position: relative;
+    min-height: 100vh;
+    margin-left: var(--sidebar-width);
+    transition: margin-left 0.25s ease;
+}
+
+/* Organización vertical del contenido principal. */
+body > main {
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* ============================================================
+   8. NAVBAR - BARRA SUPERIOR
+   Pertenece a:
+   <nav>
+   .nav-top
+   ============================================================ */
+
+/* Contenedor principal de la barra superior. */
+body > main > nav > .nav-top {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: var(--sidebar-width);
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    width: auto;
+    height: 64px;
+    padding: 0.75rem 1.25rem;
+    background: rgba(255, 255, 255, 0.88);
+    border-bottom: 1px solid var(--border-color);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+/* Reserva en el flujo el espacio que ocupa la barra fija. */
+body > main > nav {
+    height: 64px;
+}
+
+/* Color de los enlaces e iconos de la barra superior. */
+.nav-top .text-white,
+.nav-top .dropdown-item,
+.nav-top .dropdown-toggle {
+    color: #4b5563 !important;
+}
+
+
+/* ============================================================
+   9. BOTÓN PARA ABRIR Y CERRAR EL SIDEBAR
+   Pertenece a:
+   <a class="menu-toggle" id="btnToggle">
+   ============================================================ */
+
+/* Estilo del botón hamburguesa. */
+.menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: #263653;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Efectos al pasar el cursor o enfocar el botón. */
+.menu-toggle:hover,
+.menu-toggle:focus-visible {
+    background: var(--sidebar-hover);
+    color: #7c3aed;
+    outline: none;
+}
+
+
+/* ============================================================
+   10. ÁREA DE CONTENIDO
+   Pertenece a:
+   <div class="content">
+   ============================================================ */
+
+/* Espaciado del contenido de cada página. */
+.content {
+    position: relative;
+    z-index: 1;
+    padding: 1.5rem;
+}
+
+/* Permite que el contenido ocupe el espacio disponible. */
+body > main > .content {
+    flex: 1 0 auto;
+    padding-bottom: 4rem;
+}
+
+
+/* ============================================================
+   11. FOOTER - PIE DE PÁGINA
+   Pertenece a:
+   <footer class="footer">
+   ============================================================ */
+
+/* Diseño visual del pie de página. */
+.footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: var(--sidebar-width);
+    z-index: 1;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--sidebar-muted);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+/* Mantiene el footer al final de la estructura principal. */
+body > main > .footer {
+    flex-shrink: 0;
+    margin-top: auto;
+}
+
+
+/* ============================================================
+   12. GOOGLE MATERIAL SYMBOLS
+   Pertenece a todos los elementos que utilizan:
+   <span class="material-symbols-rounded">...</span>
+   ============================================================ */
+
+/* Configuración general de los iconos Google. */
+.material-symbols-rounded {
+    font-family: 'Material Symbols Rounded';
+    font-weight: 400;
+    font-style: normal;
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    direction: ltr;
+    font-feature-settings: 'liga';
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    vertical-align: middle;
+}
+
+/* Tamaño de los iconos de la barra superior. */
+.nav-top .material-symbols-rounded {
+    font-size: 24px;
+}
+
+/* Tamaño de los iconos de los menús desplegables. */
+.dropdown-menu .material-symbols-rounded {
+    font-size: 20px;
+}
+
+
+/* ============================================================
+   13. MENÚ DESPLEGABLE DEL USUARIO
+   Pertenece a:
+   <div class="dropdown">
+   <ul class="dropdown-menu">
+   Se abre al pulsar el icono del usuario en el navbar.
+   ============================================================ */
+
+/* Contenedor del menú desplegable. */
+.nav-top .dropdown-menu {
+    min-width: 245px;
+    margin-top: 12px !important;
+    padding: 0.55rem;
+    border: 1px solid #eeeaf5;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 12px 35px rgba(79, 49, 112, 0.14);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    animation: userMenuAppear 0.2s ease;
+}
+
+/* Cabecera del menú con la fotografía y el nombre. */
+.nav-top .dropdown-header {
+    padding: 1rem 0.75rem !important;
+    color: var(--sidebar-text);
+    text-align: center;
+}
+
+/* Fotografía del usuario dentro del menú desplegable. */
+.nav-top .profile-photo-nav {
+    width: 58px;
+    height: 58px;
+    object-fit: cover;
+    border: 3px solid rgba(168, 85, 247, 0.35);
+    border-radius: 50%;
+    box-shadow: 0 5px 15px rgba(168, 85, 247, 0.18);
+}
+
+/* Nombre de usuario dentro del menú desplegable. */
+.nav-top .dropdown-header p {
+    margin-top: 0.65rem !important;
+    color: var(--sidebar-text);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+/* Separadores entre las opciones del menú. */
+.nav-top .dropdown-menu .dropdown-divider {
+    margin: 0.45rem 0;
+    border-color: #eeeaf5;
+    opacity: 1;
+}
+
+/* Opciones del menú: editar perfil y cerrar sesión. */
+.nav-top .dropdown-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 9px;
+    color: #4b5563 !important;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease,
+                color 0.2s ease,
+                transform 0.2s ease;
+}
+
+/* Iconos de las opciones del menú desplegable. */
+.nav-top .dropdown-menu .material-symbols-rounded {
+    width: 22px;
+    min-width: 22px;
+    color: var(--sgd-primary);
+    font-size: 21px;
+}
+
+/* Efecto hover de las opciones. */
+.nav-top .dropdown-menu .dropdown-item:hover {
+    background: var(--sidebar-hover);
+    color: #7c3aed !important;
+    transform: translateX(3px);
+}
+
+/* Color especial para la opción cerrar sesión. */
+.nav-top .dropdown-menu .dropdown-item[data-tipo="logout"] {
+    color: #dc3545 !important;
+}
+
+/* Icono de cerrar sesión en color rojo. */
+.nav-top .dropdown-menu .dropdown-item[data-tipo="logout"] .material-symbols-rounded {
+    color: #dc3545;
+}
+
+/* Fondo de la opción cerrar sesión al pasar el cursor. */
+.nav-top .dropdown-menu .dropdown-item[data-tipo="logout"]:hover {
+    background: #fff1f2;
+    color: #dc2626 !important;
+}
+
+
+/* ============================================================
+   14. ANIMACIÓN DEL MENÚ DESPLEGABLE
+   Pertenece al menú de usuario del navbar.
+   ============================================================ */
+
+@keyframes userMenuAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ============================================================
+   15. SIDEBAR CONTRAÍDO
+   Pertenece a las clases que controla loyout_base.js:
+   body.menu-collapsed
+   ============================================================ */
+
+/* Oculta el sidebar cuando está contraído. */
+body.menu-collapsed #sidebarMenu {
+    transform: translateX(-100%);
+    box-shadow: none;
+}
+
+body.menu-collapsed > main > nav > .nav-top,
+body.menu-collapsed .footer {
+    left: 0;
+}
+
+/* Recupera el ancho completo de la pantalla. */
+body.menu-collapsed main {
+    margin-left: 0;
+}
+
+
+/* ============================================================
+   16. DISEÑO RESPONSIVE
+   Adaptaciones para dispositivos móviles y pantallas pequeñas.
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+    /* Reduce la decoración de fondo en móviles. */
+    body::after {
+        right: 0.5rem;
+        bottom: 0.5rem;
+        width: 110px;
+        height: 110px;
+    }
+
+    /* Sidebar oculto inicialmente en dispositivos móviles. */
+    #sidebarMenu {
+        transform: translateX(-100%);
+    }
+
+    body > main > nav > .nav-top,
+    .footer {
+        left: 0;
+    }
+
+    /* Muestra el sidebar cuando se activa menu-open. */
+    body.menu-open #sidebarMenu {
+        transform: translateX(0);
+    }
+
+    /* El contenido ocupa todo el ancho disponible. */
+    main {
+        margin-left: 0;
+    }
+
+    /* Reduce el espacio interno del contenido. */
+    .content {
+        padding: 1rem;
+    }
+}
+
+
+/* ============================================================
+   17. MENÚ DESPLEGABLE DEL USUARIO EN MÓVILES
+   Ajusta el ancho del menú para pantallas pequeñas.
+   ============================================================ */
+
+@media (max-width: 576px) {
+
+    .nav-top .dropdown-menu {
+        min-width: 225px;
+    }
+}
+
+

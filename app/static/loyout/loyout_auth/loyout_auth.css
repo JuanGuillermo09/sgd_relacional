@@ -1,0 +1,209 @@
+/* Estilos compartidos por login, recuperación y restablecimiento. */
+:root {
+    --auth-primary: #a855f7;
+    --auth-secondary: #ec4899;
+    --auth-text: #f8fafc;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden;
+    color: var(--auth-text);
+    font-family: "Inter", sans-serif;
+    background:
+        linear-gradient(120deg,
+            rgba(15, 10, 32, .78),
+            rgba(65, 18, 92, .52),
+            rgba(128, 24, 86, .42)),
+        url("/static/img/fondo2.png") center / cover fixed;
+}
+
+body {
+    text-shadow: 0 1px 8px rgba(5, 3, 15, .7);
+}
+
+.contenedor-login {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 30px 15px;
+    overflow: hidden;
+}
+
+.contenedor-login::before,
+.contenedor-login::after {
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: .3;
+    pointer-events: none;
+    content: "";
+}
+
+.contenedor-login::before {
+    top: -150px;
+    right: -100px;
+    background: var(--auth-primary);
+}
+
+.contenedor-login::after {
+    bottom: -150px;
+    left: -100px;
+    background: var(--auth-secondary);
+}
+
+.login-form {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+    margin-right: auto;
+    margin-left: auto;
+    padding: 45px 40px;
+    background: rgba(255, 255, 255, .09);
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 24px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 25px 70px rgba(0, 0, 0, .25);
+    animation: entrada .7s ease both;
+}
+
+@keyframes entrada {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-title {
+    margin-bottom: 8px;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-label-custom {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--auth-text) !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-shadow: 0 1px 10px rgba(15, 23, 42, .7);
+}
+
+form label,
+form .form-label {
+    color: var(--auth-text) !important;
+    font-weight: 700;
+    text-shadow: 0 1px 10px rgba(15, 23, 42, .7);
+}
+
+form .form-control,
+form .form-select {
+    min-height: 54px;
+    padding: 12px 16px;
+    color: #fff;
+    font-size: 14px;
+    background-color: rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 12px;
+    box-shadow: none;
+    transition: all .25s ease;
+}
+
+form .form-control::placeholder {
+    color: rgba(248, 250, 252, .72);
+}
+
+form .form-control:focus,
+form .form-select:focus {
+    color: #fff;
+    background-color: rgba(255, 255, 255, .14);
+    border-color: #f0abfc;
+    box-shadow: 0 0 0 .25rem rgba(168, 85, 247, .2);
+}
+
+form .form-select option {
+    color: #30213f;
+    background-color: #fff;
+}
+
+.login-form .form-control.is-invalid {
+    border-color: #f87171;
+}
+
+.login-form .invalid-feedback {
+    color: #fca5a5;
+    font-size: 12px;
+}
+
+.form-text {
+    color: #e9a8ff;
+    font-size: 13px;
+    transition: color .2s ease;
+}
+
+.form-text:hover {
+    color: #fff;
+}
+
+.login-alert {
+    padding: 12px 15px;
+    margin-bottom: 22px;
+    font-size: 13px;
+    background: rgba(255, 255, 255, .09);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 10px;
+}
+
+.mariposa-gif-1 {
+    position: absolute;
+    top: -75px;
+    right: -75px;
+    width: 200px;
+    pointer-events: none;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, .2));
+}
+
+@media (max-width: 576px) {
+    .login-form {
+        padding: 38px 25px;
+        border-radius: 20px;
+    }
+
+    .form-title {
+        font-size: 26px;
+    }
+
+    .mariposa-gif-1 {
+        top: -25px;
+        right: -15px;
+        width: 65px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-form {
+        animation: none;
+    }
+
+    .form-control,
+    .form-text {
+        transition: none;
+    }
+}

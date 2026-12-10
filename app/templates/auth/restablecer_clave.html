@@ -1,0 +1,76 @@
+{% extends 'layout/loyout_auth.html' %}
+
+{% block title %}SGD | Restablecer contraseña{% endblock %}
+
+{% block css %}
+<!-- Reutiliza los estilos visuales de la pantalla principal de autenticacion. -->
+<link rel="stylesheet" href="{{ url_for('static', filename='auth/login/login.css') }}">
+{% endblock %}
+
+{% block body %}
+<!-- Mantiene el mismo contenedor visual utilizado por el formulario de login. -->
+<div class="contenedor-login">
+    <!-- Centra la tarjeta de restablecimiento en la pantalla. -->
+    <div class="container position-relative" style="z-index: 1;">
+        <!-- Organiza la tarjeta en el centro para conservar el estilo responsive. -->
+        <div class="row justify-content-center">
+            <!-- Define el mismo ancho responsive del formulario de login. -->
+            <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+                <!-- Aplica la tarjeta visual compartida por autenticacion. -->
+                <div class="login-form">
+                    <!-- Muestra la marca de la aplicacion. -->
+                    <div class="brand">S<span>G</span>D</div>
+                    <!-- Muestra el titulo de cambio de contraseña. -->
+                    <h1 class="text-center form-title">Restablecer contraseña</h1>
+                    <!-- Explica al usuario que debe definir una nueva clave. -->
+                    <p class="form-subtitle">Escribe y confirma tu nueva contraseña.</p>
+                    <!-- Los mensajes flash se muestran desde el layout de autenticación con SweetAlert2. -->
+                    <!-- Envía la nueva contraseña al endpoint asociado al token. -->
+                    <form method="POST">
+                        <!-- Incluye la protección CSRF del formulario. -->
+                        {{ form.hidden_tag() }}
+                        <!-- Presenta el campo de nueva contraseña. -->
+                        <div class="mb-4">
+                            <!-- Etiqueta la nueva contraseña. -->
+                            <label class="form-label-custom" for="password">Nueva contraseña</label>
+                            <!-- Renderiza el campo password con su validacion visual. -->
+                            {{ form.password(class="form-control" + (' is-invalid' if form.password.errors else ''), placeholder="Nueva contraseña", autofocus=True, autocomplete="new-password") }}
+                            <!-- Recorre los errores de la nueva contraseña. -->
+                            {% for error in form.password.errors %}
+                                <!-- Muestra cada error debajo del campo. -->
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <!-- Presenta el campo de confirmacion. -->
+                        <div class="mb-4">
+                            <!-- Etiqueta la confirmacion de contraseña. -->
+                            <label class="form-label-custom" for="confirm_password">Confirmar contraseña</label>
+                            <!-- Renderiza la confirmacion con su validacion visual. -->
+                            {{ form.confirm_password(class="form-control" + (' is-invalid' if form.confirm_password.errors else ''), placeholder="Confirma tu contraseña", autocomplete="new-password") }}
+                            <!-- Recorre los errores de confirmacion. -->
+                            {% for error in form.confirm_password.errors %}
+                                <!-- Muestra cada error debajo del campo. -->
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <!-- Renderiza el boton principal del formulario. -->
+                        <div class="d-grid mt-4">
+                            <!-- Guarda la nueva contraseña. -->
+                            <button type="submit" class="btn btn-login">{{ form.submit.label }}<i class="bi bi-arrow-right ms-2"></i></button>
+                        </div>
+                        <!-- Permite regresar al login. -->
+                        <div class="text-center mt-4">
+                            <!-- Enlaza con la ruta de inicio de sesion. -->
+                            <a href="{{ url_for('auth.login') }}" class="text-decoration-none form-text">Volver a iniciar sesión</a>
+                        </div>
+                    </form>
+                    <!-- Conserva la decoracion animada de la pantalla de login. -->
+                    <img src="{{ url_for('static', filename='img/Mariposa-GIF.gif') }}" class="mariposa-gif-1" alt="">
+                </div>
+                <!-- Muestra el pie de pagina institucional. -->
+                <p class="login-footer text-center text-white-50 mt-4 small">Sistema de Gestión del Desempeño<br>Comunidad Bonaventuriana</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

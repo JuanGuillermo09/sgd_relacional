@@ -1,0 +1,64 @@
+{% extends 'layout/loyout_auth.html' %}
+
+{% block title %}SGD | Recuperar contraseña{% endblock %}
+
+{% block css %}
+<!-- Reutiliza los estilos visuales de la pantalla principal de autenticacion. -->
+<link rel="stylesheet" href="{{ url_for('static', filename='auth/login/login.css') }}">
+{% endblock %}
+
+{% block body %}
+<!-- Mantiene el mismo contenedor visual utilizado por el formulario de login. -->
+<div class="contenedor-login">
+    <!-- Centra la tarjeta de recuperacion en la pantalla. -->
+    <div class="container position-relative" style="z-index: 1;">
+        <!-- Organiza la tarjeta en el centro para conservar el estilo responsive. -->
+        <div class="row justify-content-center">
+            <!-- Define el mismo ancho responsive del formulario de login. -->
+            <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+                <!-- Aplica la tarjeta visual compartida por autenticacion. -->
+                <div class="login-form">
+                    <!-- Muestra la marca de la aplicacion. -->
+                    <div class="brand">S<span>G</span>D</div>
+                    <!-- Muestra el titulo de recuperacion. -->
+                    <h1 class="text-center form-title">Recuperar contraseña</h1>
+                    <!-- Explica al usuario que debe escribir su usuario. -->
+                    <p class="form-subtitle">Ingresa tu usuario para recibir un enlace de recuperación.</p>
+                    <!-- Los mensajes flash se muestran desde el layout de autenticación con SweetAlert2. -->
+                    <!-- Envía el usuario al endpoint de recuperación. -->
+                    <form method="POST">
+                        <!-- Incluye la protección CSRF del formulario. -->
+                        {{ form.hidden_tag() }}
+                        <!-- Presenta el campo de usuario con los errores de validacion. -->
+                        <div class="mb-4">
+                            <!-- Etiqueta el campo de usuario. -->
+                            <label class="form-label-custom" for="usuario">Usuario</label>
+                            <!-- Renderiza el campo definido en RecuperarClaveForm. -->
+                            {{ form.usuario(class="form-control" + (' is-invalid' if form.usuario.errors else ''), placeholder="Ingresa tu usuario", autofocus=True, autocomplete="username") }}
+                            <!-- Recorre los errores producidos por WTForms. -->
+                            {% for error in form.usuario.errors %}
+                                <!-- Muestra cada error debajo del campo. -->
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <!-- Renderiza el boton principal del formulario. -->
+                        <div class="d-grid mt-4">
+                            <!-- Envía la solicitud de recuperación. -->
+                            <button type="submit" class="btn btn-login">{{ form.submit.label }}<i class="bi bi-arrow-right ms-2"></i></button>
+                        </div>
+                        <!-- Permite regresar al login. -->
+                        <div class="text-center mt-4">
+                            <!-- Enlaza con la ruta de inicio de sesion. -->
+                            <a href="{{ url_for('auth.login') }}" class="text-decoration-none form-text">Volver a iniciar sesión</a>
+                        </div>
+                    </form>
+                    <!-- Conserva la decoracion animada de la pantalla de login. -->
+                    <img src="{{ url_for('static', filename='img/Mariposa-GIF.gif') }}" class="mariposa-gif-1" alt="">
+                </div>
+                <!-- Muestra el pie de pagina institucional. -->
+                <p class="login-footer text-center text-white-50 mt-4 small">Sistema de Gestión del Desempeño<br>Comunidad Bonaventuriana</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

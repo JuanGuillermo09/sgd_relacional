@@ -1,0 +1,128 @@
+{# Formularios independientes para alta y edición de categorías. #}
+<div class="modal fade" id="crearCategoriaModal" tabindex="-1"
+    aria-labelledby="crearCategoriaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">category</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="crearCategoriaModalLabel">Nueva categoría</h1>
+                        <p>Registra una categoría para organizar los valores.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('configuracion.categorias.create_categoria') }}">
+                    {# Incluye el token CSRF y conserva errores junto a cada campo. #}
+                    {{ form.hidden_tag() }}
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            {{ form.nombre.label(class="form-label") }}
+                            {{ form.nombre(class="form-control", maxlength="100", required=true) }}
+                            {% for error in form.nombre.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.codigo.label(class="form-label") }}
+                            {{ form.codigo(class="form-control", maxlength="30") }}
+                            {% for error in form.codigo.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            {{ form.descripcion.label(class="form-label") }}
+                            {{ form.descripcion(class="form-control", maxlength="255", rows="4") }}
+                            {% for error in form.descripcion.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="status-field mb-3">
+                        {{ form.activo(class="form-check-input") }}
+                        {{ form.activo.label(class="form-check-label") }}
+                        <small>Indica si el registro está activo.</small>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar categoría</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editarCategoriaModal" tabindex="-1"
+    aria-labelledby="editarCategoriaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">edit_note</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="editarCategoriaModalLabel">Editar categoría</h1>
+                        <p>Actualiza la información de esta categoría.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editarCategoriaForm" method="POST"
+                    data-edit-url="{{ url_for('configuracion.categorias.edit_categoria', categoria_id=encode_id(categoria_id), page=pagination.page if pagination.page > 1 else None, q=search_query or None) if categoria_id else '' }}">
+                    {# categorias.js asigna el destino y completa los campos desde la fila. #}
+                    {{ edit_form.csrf_token }}
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label" for="editarCategoriaNombre">Nombre</label>
+                            <input id="editarCategoriaNombre" name="nombre" class="form-control" maxlength="100"
+                                value="{{ edit_form.nombre.data or '' }}" required>
+                            {% for error in edit_form.nombre.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label" for="editarCategoriaCodigo">Código</label>
+                            <input id="editarCategoriaCodigo" name="codigo" class="form-control" maxlength="30"
+                                value="{{ edit_form.codigo.data or '' }}">
+                            {% for error in edit_form.codigo.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <label class="form-label" for="editarCategoriaDescripcion">Descripción</label>
+                            <textarea id="editarCategoriaDescripcion" name="descripcion" class="form-control"
+                                maxlength="255" rows="4">{{ edit_form.descripcion.data or '' }}</textarea>
+                            {% for error in edit_form.descripcion.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="status-field mb-3">
+                        <input id="editarCategoriaActivo" name="activo" class="form-check-input" type="checkbox"
+                            {{ 'checked' if edit_form.activo.data else '' }}>
+                        <label class="form-check-label" for="editarCategoriaActivo">Activo</label>
+                        <small>Indica si el registro está activo.</small>
+                        {% for error in edit_form.activo.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

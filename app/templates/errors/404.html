@@ -1,0 +1,23 @@
+{% extends "errors/base.html" %}
+{% block title %}SGD | Página no encontrada{% endblock %}
+
+{% block body %}
+<section class="error-card" aria-labelledby="error-title">
+    <p class="error-code" aria-hidden="true">404</p>
+    <p class="error-label">Página no encontrada</p>
+    <h1 id="error-title">No encontramos esa página</h1>
+    <p class="error-description">
+        Es posible que la dirección haya cambiado o que el enlace no sea válido.
+        Revisa la dirección o vuelve al inicio.
+    </p>
+    <div class="error-actions">
+        <a class="error-button error-button-primary" href="{{ url_for('inicio.inicio') }}">
+            Ir al inicio
+        </a>
+        <button class="error-button error-button-secondary" type="button"
+            onclick="window.history.back()">
+            Volver atrás
+        </button>
+    </div>
+</section>
+{% endblock %}

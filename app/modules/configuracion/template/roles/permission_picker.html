@@ -1,0 +1,77 @@
+<section class="role-picker permission-picker" role="group"
+    aria-labelledby="{{ permission_picker_label_id }}" data-choice-picker>
+    {# El encabezado explica el selector y refleja cuántas acciones están marcadas. #}
+    <div class="role-picker-heading">
+        <div>
+            <div class="form-label" id="{{ permission_picker_label_id }}">
+                {{ permission_field.label.text }}
+            </div>
+            <p>Activa las acciones que este rol podrá realizar en cada módulo.</p>
+        </div>
+        <span class="role-picker-count" data-choice-count aria-live="polite">
+            0 seleccionados
+        </span>
+    </div>
+    <div class="role-picker-toolbar">
+        <label class="role-picker-search">
+            <span class="material-symbols-rounded" aria-hidden="true">search</span>
+            <input type="search" data-choice-search
+                placeholder="Buscar por módulo o acción..." autocomplete="off"
+                aria-label="Buscar permisos">
+        </label>
+        <label class="permission-status-filter">
+            <span>Estado:</span>
+            <select class="form-select form-select-sm" data-choice-status
+                aria-label="Filtrar permisos por estado">
+                <option value="all">Todos</option>
+                <option value="active">Solo activos</option>
+                <option value="inactive">Solo inactivos</option>
+            </select>
+        </label>
+    </div>
+    <div class="permission-choice-list">
+        {# Cada permiso se envía como checkbox con el mismo nombre WTForms. #}
+        {% set selected_permission_ids = permission_field.data or [] %}
+        {% for permission_id, permission_label in permission_field.choices %}
+        {% set permission_parts = permission_label.split(':', 1) %}
+{% set es_inactivo = 'inactivo' in permission_label|lower %}
+
+<label class="choice-card permission-choice-card
+    {{ 'permission-inactive' if es_inactivo else 'permission-active' }}"
+    data-choice-card>
+
+    <input type="checkbox"
+        name="{{ permission_field.name }}"
+        value="{{ permission_id }}"
+        data-choice
+        {% if permission_id in selected_permission_ids %}checked{% endif %}
+        {% if es_inactivo %}disabled{% endif %}>
+            <span class="choice-card-content">
+                {% if permission_parts|length > 1 %}
+                <span class="choice-card-scope">{{ permission_parts[0] }}</span>
+                <strong class="choice-card-title">{{ permission_parts[1]|trim }}</strong>
+                {% else %}
+                {# Si aún no hay permisos, se informa que hace falta sincronizar módulos. #}
+                <span class="choice-card-scope">Global</span>
+                <strong class="choice-card-title">{{ permission_label }}</strong>
+                {% endif %}
+            </span>
+        </label>
+        {% else %}
+        <div class="role-choice-empty">
+            <span class="material-symbols-rounded">lock</span>
+            <strong>No hay permisos disponibles</strong>
+            <span>Sincroniza los módulos para cargar sus acciones.</span>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="role-picker-footer">
+        <span>Los permisos inactivos aparecen identificados en la lista.</span>
+        <button type="button" class="role-picker-clear" data-choice-clear>
+            Limpiar selección
+        </button>
+    </div>
+    {% for error in permission_field.errors %}
+    <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+</section>

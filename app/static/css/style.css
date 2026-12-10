@@ -1,0 +1,276 @@
+/* Reglas generales para los formularios y contenidos del layout principal. */
+* {
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    box-sizing: border-box;
+}
+
+body {
+    background: url("/static/img/Mariposa-GIF.gif") center / cover no-repeat fixed #ebebeb;
+    font-family: "Nexa", sans-serif;
+    overflow-x: hidden;
+    scrollbar-color: rgb(255, 81, 0) rgba(0, 0, 0, 0);
+}
+
+label {
+    font-weight: bold;
+}
+
+.cabecera h1 {
+    font-size: 2rem;
+    font-weight: bold;
+    padding-bottom: 15px;
+    border-bottom: solid #212529;
+}
+
+.contenedor {
+    border-radius: 5px;
+    margin-right: 10px;
+    margin-bottom: 20px;
+}
+
+/* Contenido de las vistas dentro del layout principal */
+.content>main {
+    min-height: auto;
+    margin-left: 0;
+}
+
+.content>main>.cabecera,
+.content>main>.contenedor {
+    width: min(100%, 1200px);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.content>main>.contenedor .card {
+    width: 100%;
+}
+
+.divider {
+    /* Agrupa campos relacionados dentro de un formulario. */
+    border: solid #ccc 1px;
+    border-radius: 9px;
+    padding: 10px;
+}
+
+.text-capi {
+    text-transform: capitalize;
+}
+
+.zoom-container {
+    transition: transform 0.3s ease;
+}
+
+.zoom-container:hover {
+    transform: scale(1.03);
+}
+
+input[type="color"] {
+    width: 100%;
+}
+
+.btn-primary {
+    background-color: #a855f7;
+    border-color: #a855f7;
+}
+
+.btn-primary:hover {
+    background-color: #9333ea;
+    border-color: #9333ea;
+}
+
+.categoria-nombre {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-clamp: 3;
+    -webkit-line-clamp: 3;
+    text-overflow: ellipsis;
+    white-space: normal;
+}
+
+fieldset {
+    border: solid 1px #dee2e6;
+    padding: 0 20px 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
+legend {
+    float: none;
+    width: auto;
+    padding: 0 5px;
+    font-size: 1rem;
+}
+
+/* Diseño global para la vista de períodos */
+.periodos-cabecera {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.periodos-cabecera h1 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #25213d;
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    text-transform: capitalize;
+}
+
+.periodos-eyebrow {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: #a855f7;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.periodos-description {
+    margin: 0.35rem 0 0;
+    color: #7b8191;
+}
+
+.periodos-card {
+    overflow: hidden;
+    border: 1px solid #eceaf3;
+    border-radius: 1rem;
+    box-shadow: 0 12px 35px rgba(57, 36, 86, 0.08);
+}
+
+.periodos-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    background: #fff;
+    border-bottom: 1px solid #f0eef5;
+}
+
+.periodos-title,
+.periodos-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.periodos-title h2 {
+    margin: 0;
+    color: #302b47;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.periodos-title small {
+    color: #8b90a0;
+}
+
+.periodos-icon {
+    display: grid;
+    width: 2.6rem;
+    height: 2.6rem;
+    place-items: center;
+    border-radius: 0.75rem;
+    background: linear-gradient(135deg, #f0e6ff, #fde7f3);
+    color: #a855f7;
+}
+
+.periodos-search {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: min(260px, 32vw);
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #e3e0eb;
+    border-radius: 0.65rem;
+    background: #fafafd;
+    color: #a855f7;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.periodos-search:focus-within {
+    border-color: #c084fc;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.12);
+}
+
+.periodos-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #302b47;
+}
+
+.periodos-search input::placeholder {
+    color: #a0a3b0;
+}
+
+.periodos-search .table-search-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.periodos-search .table-search-button:hover,
+.periodos-search .table-search-button:focus-visible {
+    color: #7c3aed;
+}
+
+.btn-periodo {
+    border: 0;
+    border-radius: 0.65rem;
+    background: linear-gradient(110deg, #a855f7, #ec4899);
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 7px 16px rgba(168, 85, 247, 0.2);
+}
+
+.btn-periodo:hover,
+.btn-periodo:focus {
+    background: linear-gradient(110deg, #9333ea, #db2777);
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+
+    .periodos-cabecera,
+    .periodos-toolbar,
+    .periodos-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .periodos-toolbar,
+    .periodos-actions,
+    .periodos-search {
+        width: 100%;
+    }
+
+    .periodos-toolbar {
+        align-items: stretch;
+    }
+
+    .periodos-search {
+        min-width: 0;
+    }
+
+}
+
+

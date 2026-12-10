@@ -1,0 +1,124 @@
+{% extends 'layout/loyout_base.html' %}
+{% block title %}SGD | Departamentos{% endblock %}
+
+{% block body %}
+<main id="departamentosPage"
+    data-open-create-modal="{{ 'true' if abrir_modal_creacion else 'false' }}"
+    data-open-edit-modal="{{ 'true' if abrir_modal_edicion else 'false' }}">
+    {# La ruta marca qué modal se debe abrir al volver con errores de formulario. #}
+    <div class="cabecera periodos-cabecera">
+        <div>
+            <span class="periodos-eyebrow">Configuración</span>
+            <h1 class="text-truncate">Departamentos</h1>
+            <p class="periodos-description">Consulta y administra los departamentos de cada país.</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">Departamentos</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="contenedor">
+        <div class="card periodos-card">
+            <div class="card-header periodos-toolbar">
+                <div class="periodos-title">
+                    <span class="material-symbols-rounded periodos-icon">map</span>
+                    <div>
+                        <h2>Listado de departamentos</h2>
+                        <small id="departamentosResultado">
+                            {{ pagination.items|length }} de {{ pagination.total }} registros
+                        </small>
+                    </div>
+                </div>
+                <div class="periodos-actions">
+                    <form class="periodos-search" method="get"
+                        action="{{ url_for('configuracion.departamentos.list_departamentos') }}" data-table-search>
+                        <button class="table-search-button" type="submit" aria-label="Buscar departamentos">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                        <input id="buscarDepartamento" name="q" type="search" value="{{ search_query }}"
+                            placeholder="Buscar departamento..." autocomplete="off"
+                            aria-label="Buscar departamentos">
+                    </form>
+                    <button type="button" class="btn btn-periodo" data-bs-toggle="modal"
+                        data-bs-target="#crearDepartamentoModal">
+                        <i class="fas fa-plus"></i> Nuevo departamento
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body table-wrapper">
+                <table id="departamentosTable" class="table tabla-app align-middle">
+                    <thead>
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Departamento</th>
+                            <th>País</th>
+                            <th>Código</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for departamento in departamentos %}
+                        <tr data-departamento-row>
+                            {# El país relacionado llega cargado desde el repositorio. #}
+                            <td class="align-middle">{{ pagination.first + loop.index0 }}</td>
+                            <td class="align-middle">{{ departamento.nombre }}</td>
+                            <td class="align-middle">{{ departamento.pais.nombre }}</td>
+                            <td class="align-middle text-center">{{ departamento.codigo or '—' }}</td>
+                            <td class="align-middle text-center">
+                                <span class="material-symbols-rounded"
+                                    style="color: {{ '#16a34a' if departamento.activo else '#dc2626' }};"
+                                    title="{{ 'Activo' if departamento.activo else 'Inactivo' }}">
+                                    {{ 'check_circle' if departamento.activo else 'cancel' }}
+                                </span>
+                                <span class="visually-hidden">
+                                    {{ 'Activo' if departamento.activo else 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-center">
+                                {# Estos atributos rellenan el modal sin otra petición de lectura. #}
+                                <button type="button" class="btn btn-sm btn-warning btn-editar-departamento"
+                                    data-bs-toggle="modal" data-bs-target="#editarDepartamentoModal"
+                                    data-departamento-url="{{ url_for('configuracion.departamentos.edit_departamento', departamento_id=encode_id(departamento.id_departamento), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+                                    data-departamento-nombre="{{ departamento.nombre }}"
+                                    data-departamento-id-pais="{{ departamento.id_pais }}"
+                                    data-departamento-codigo="{{ departamento.codigo or '' }}"
+                                    data-departamento-activo="{{ 'true' if departamento.activo else 'false' }}"
+                                    aria-label="Editar {{ departamento.nombre }}">
+                                    <span class="material-symbols-rounded">edit</span>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="tabla-empty">
+                                <i class="fas fa-{{ 'magnifying-glass' if search_query else 'location-dot' }}"></i>
+                                <strong>
+                                    {{ 'No encontramos departamentos con esa búsqueda' if search_query else 'No hay departamentos registrados' }}
+                                </strong>
+                                <span>
+                                    {{ 'Prueba con otro nombre, código o país.' if search_query else 'Agrega un departamento para comenzar.' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include 'partials/pagination.html' %}
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block page_modals %}
+    {# Se incluyen aquí ambos formularios para que la página controle sus modales. #}
+    {% include 'departamentos/departamentos_modal.html' %}
+{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('configuracion.static', filename='departamentos/departamentos.js') }}"></script>
+{% endblock %}

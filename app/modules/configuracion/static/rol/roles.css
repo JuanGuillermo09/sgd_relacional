@@ -1,0 +1,473 @@
+/* Estructura y presentación específica de los formularios administrativos de roles. */
+.role-admin-modal form {
+    display: grid;
+    gap: 1.1rem;
+}
+
+.user-form-dialog .modal-header {
+    padding: 0.85rem 1.25rem;
+}
+
+.user-form-dialog .modal-body {
+    padding: 0.85rem 1.25rem;
+}
+
+.user-form-dialog .form-label {
+    margin-bottom: 0.25rem;
+}
+
+@media (max-height: 780px) {
+    .user-form-dialog {
+        height: calc(100% - 1rem);
+    }
+
+    .user-form-dialog .modal-content {
+        max-height: 100%;
+    }
+
+    .user-form-dialog .modal-body {
+        overflow-y: auto;
+    }
+}
+
+/* Tarjeta que identifica a la persona mientras se editan sus roles. */
+.assignment-user-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 0.95rem;
+    border: 1px solid #e8e3ee;
+    border-radius: 0.8rem;
+    background: linear-gradient(110deg, #fbf8ff, #fff8fc);
+}
+
+.assignment-user-card > .material-symbols-rounded {
+    display: grid;
+    width: 2.45rem;
+    height: 2.45rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 0.7rem;
+    background: #f0e6ff;
+    color: #8c40b8;
+}
+
+.assignment-user-card > div {
+    display: grid;
+    gap: 0.1rem;
+}
+
+.assignment-user-card small {
+    color: #898597;
+    font-size: 0.75rem;
+}
+
+.assignment-user-card strong {
+    color: #39334e;
+    font-size: 0.95rem;
+}
+
+/* Distribución de campos del alta y edición de roles. */
+.role-form-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 0.55fr);
+    align-items: end;
+    gap: 1rem;
+}
+
+.role-description-field {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.role-description-field .form-label {
+    margin: 0;
+}
+
+/* Panel del buscador, contador y opciones seleccionables de roles o permisos. */
+.role-picker {
+    padding: 1rem;
+    border: 1px solid #e8e3ee;
+    border-radius: 0.95rem;
+    background: #fbfaff;
+}
+
+.role-picker > .form-label {
+    display: block;
+}
+
+.role-picker-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+}
+
+.role-picker-heading .form-label {
+    margin: 0;
+}
+
+.role-picker-heading p {
+    margin: 0.15rem 0 0;
+    color: #898597;
+    font-size: 0.82rem;
+}
+
+.role-picker-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+}
+
+.role-picker-search {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: min(100%, 420px);
+    min-height: 2.55rem;
+    padding: 0 0.75rem;
+    border: 1px solid #e3deea;
+    border-radius: 0.7rem;
+    background: #fff;
+    color: #9c4dcc;
+}
+
+.role-picker-search:focus-within {
+    border-color: #c084fc;
+    box-shadow: 0 0 0 0.18rem rgba(168, 85, 247, 0.1);
+}
+
+.role-picker-search .material-symbols-rounded {
+    font-size: 1.2rem;
+}
+
+.role-picker-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #302b47;
+    font-size: 0.88rem;
+}
+
+.person-picker {
+    position: relative;
+}
+
+.person-picker-options {
+    position: absolute;
+    z-index: 1080;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    width: 100%;
+    max-height: 15rem;
+    overflow-y: auto;
+    padding: 0.3rem;
+    border: 1px solid #e3deea;
+    border-radius: 0.7rem;
+    background: #fff;
+    box-shadow: 0 0.5rem 1.25rem rgba(48, 43, 71, 0.14);
+}
+
+.person-picker-options[hidden],
+.person-picker-option[hidden],
+.person-picker-empty[hidden] {
+    display: none;
+}
+
+.person-picker-option {
+    display: block;
+    width: 100%;
+    padding: 0.6rem 0.7rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background: transparent;
+    color: #302b47;
+    text-align: left;
+}
+
+.person-picker-option:hover,
+.person-picker-option:focus-visible {
+    outline: 0;
+    background: #f5edfb;
+}
+
+.person-picker-empty {
+    padding: 0.65rem 0.7rem;
+    color: #6b6478;
+    font-size: 0.88rem;
+}
+
+.permission-status-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: #403957;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.permission-status-filter .form-select {
+    width: auto;
+    min-width: 135px;
+    border-color: #e3deea;
+    border-radius: 0.7rem;
+}
+
+.role-picker-count {
+    flex: 0 0 auto;
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    background: #f0e6ff;
+    color: #7336a1;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+/* Las listas tienen altura acotada para mantener accesibles los botones del modal. */
+.role-choice-list,
+.permission-choice-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    max-height: 19rem;
+    overflow: auto;
+    padding: 0.15rem 0.25rem 0.25rem 0.05rem;
+}
+
+.role-choice-list {
+    grid-template-columns: 1fr;
+}
+
+/* Estilo compartido por cada opción seleccionable del picker. */
+.choice-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0.75rem;
+    border: 1px solid #e9e5ee;
+    border-radius: 0.75rem;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background-color 0.16s ease,
+        box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.choice-card:hover {
+    border-color: #d3b5ea;
+    transform: translateY(-1px);
+}
+
+.choice-card.is-selected {
+    border-color: #c084fc;
+    background: #fcf8ff;
+    box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.08);
+}
+
+.choice-card[hidden] {
+    display: none;
+}
+
+.choice-card input {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: 0 0 auto;
+    margin: 0.1rem 0 0;
+    accent-color: #963fd0;
+}
+
+.choice-card-content {
+    display: grid;
+    min-width: 0;
+    gap: 0.2rem;
+}
+
+.choice-card-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.choice-card-heading strong {
+    color: #39334e;
+    font-size: 0.9rem;
+}
+
+.choice-card-content small {
+    color: #898597;
+    font-size: 0.76rem;
+    font-weight: 400;
+}
+
+.choice-status {
+    padding: 0.14rem 0.45rem;
+    border-radius: 999px;
+    background: #fff2d6;
+    color: #946200;
+    font-size: 0.68rem;
+    font-weight: 750;
+}
+
+/* Los permisos muestran el alcance del módulo y la acción en líneas separadas. */
+.permission-choice-card {
+    min-height: 4.1rem;
+}
+
+.permission-choice-card .choice-card-content {
+    gap: 0.28rem;
+}
+
+/* Permisos activos */
+.permission-active {
+    border: 1px solid #198754;
+    background: rgba(25, 135, 84, 0.08);
+}
+
+/* Permisos inactivos */
+.permission-inactive {
+    border: 1px solid #dc3545;
+    background: rgba(220, 53, 69, 0.08);
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Checkbox inactivo */
+.permission-inactive input {
+    cursor: not-allowed;
+}
+
+/* Texto de los estados */
+.permission-active .choice-card-title {
+    color: #198754;
+}
+
+.permission-inactive .choice-card-title {
+    color: #dc3545;
+}
+
+.choice-card-scope {
+    width: fit-content;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background: #f1e8fb;
+    color: #7939a3;
+    font-size: 0.68rem;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.choice-card-title {
+    color: #39334e;
+    font-size: 0.82rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.role-picker-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-top: 0.65rem;
+    color: #898597;
+    font-size: 0.76rem;
+}
+
+.role-picker-clear {
+    flex: 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #8137ab;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.role-picker-clear:hover {
+    color: #5d267e;
+    text-decoration: underline;
+}
+
+.role-choice-empty {
+    display: grid;
+    grid-column: 1 / -1;
+    justify-items: center;
+    gap: 0.35rem;
+    padding: 2rem 1rem;
+    color: #898597;
+    text-align: center;
+}
+
+.role-choice-empty .material-symbols-rounded {
+    color: #b07acc;
+    font-size: 2rem;
+}
+
+.role-choice-empty strong {
+    color: #403957;
+}
+
+.role-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    padding-top: 0.25rem;
+}
+
+.role-modal-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.65rem;
+    padding: 0.55rem 1rem;
+    border-radius: 0.7rem;
+    font-weight: 700;
+}
+
+.role-modal-actions .material-symbols-rounded {
+    font-size: 1.15rem;
+}
+
+/* En pantallas estrechas los campos y las tarjetas pasan a una sola columna. */
+@media (max-width: 768px) {
+    .role-form-fields,
+    .permission-choice-list {
+        grid-template-columns: 1fr;
+    }
+
+    .role-picker {
+        padding: 0.8rem;
+    }
+
+    .role-picker-heading,
+    .role-picker-toolbar,
+    .role-picker-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .role-picker-search {
+        width: 100%;
+    }
+
+    .role-picker-count {
+        align-self: flex-start;
+    }
+
+    .role-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .role-modal-actions .btn {
+        width: 100%;
+    }
+}
+

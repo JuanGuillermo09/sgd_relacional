@@ -1,0 +1,52 @@
+<section id="{{ role_picker_id }}" class="role-picker" role="group"
+    aria-labelledby="{{ role_picker_label_id }}" data-choice-picker>
+    <div class="form-label" id="{{ role_picker_label_id }}">
+        {{ role_form.roles.label.text }}
+    </div>
+    <p>Selecciona los roles que tendrá este usuario.</p>
+    <div class="role-picker-toolbar">
+        <label class="role-picker-search">
+            <span class="material-symbols-rounded" aria-hidden="true">search</span>
+            <input type="search" data-choice-search placeholder="Buscar un rol..."
+                autocomplete="off" aria-label="Buscar roles">
+        </label>
+        <span class="role-picker-count" data-choice-count aria-live="polite">
+            0 seleccionados
+        </span>
+    </div>
+    <div class="role-choice-list">
+        {% set selected_role_ids = role_form.roles.data or [] %}
+        {% for role_id, role_label in role_form.roles.choices %}
+        {% set inactive_role = ' (inactivo)' in role_label %}
+        <label class="choice-card role-choice-card" data-choice-card>
+            <input type="checkbox" name="{{ role_form.roles.name }}"
+                value="{{ role_id }}" data-choice
+                {% if role_id in selected_role_ids %}checked{% endif %}>
+            <span class="choice-card-content">
+                <span class="choice-card-heading">
+                    <strong>{{ role_label.replace(' (inactivo)', '') }}</strong>
+                    {% if inactive_role %}
+                    <span class="choice-status">Inactivo</span>
+                    {% endif %}
+                </span>
+                <small>Los permisos asociados a este rol se aplicarán al usuario.</small>
+            </span>
+        </label>
+        {% else %}
+        <div class="role-choice-empty">
+            <span class="material-symbols-rounded">group_off</span>
+            <strong>No hay roles disponibles</strong>
+            <span>Crea un rol antes de asignarlo a un usuario.</span>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="role-picker-footer">
+        <span>Selecciona uno o más roles. Puedes dejar la lista vacía para retirarlos.</span>
+        <button type="button" class="role-picker-clear" data-choice-clear>
+            Limpiar selección
+        </button>
+    </div>
+    {% for error in role_form.roles.errors %}
+    <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+</section>

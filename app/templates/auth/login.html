@@ -1,0 +1,130 @@
+{% extends 'layout/loyout_auth.html' %}
+
+{% block title %}SGD | Iniciar sesión{% endblock %}
+
+{% block css %}
+<!-- Carga los estilos del login desde la carpeta static global de la aplicacion. -->
+<link rel="stylesheet" href="{{ url_for('static', filename='auth/login/login.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="contenedor-login">
+
+    <div class="container position-relative" style="z-index: 1;">
+
+        <div class="row justify-content-center">
+
+            <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+
+                <div class="login-form">
+
+                    <!-- Marca -->
+                    <div class="brand">
+                        S<span>G</span>D
+                    </div>
+
+                    <!-- Título -->
+                    <h1 class="text-center form-title">
+                        ¡Bienvenido!
+                    </h1>
+
+                    <p class="form-subtitle">
+                        Ingresa tus credenciales para continuar
+                    </p>
+
+                    <!-- Formulario -->
+                    <form method="POST">
+
+                        {{ form.hidden_tag() }}
+
+                        <!-- Usuario -->
+                        <div class="mb-4">
+
+                            <label class="form-label-custom">
+                                Documento de identidad
+                            </label>
+
+                            <!-- Usa el campo usuario definido en app/forms/auth.py. -->
+                            {{ form.usuario(
+                            class="form-control" + (' is-invalid' if form.usuario.errors else ''),
+                            placeholder="Ingresa tu documento",
+                            autofocus=True,
+                            autocomplete="username"
+                            ) }}
+
+                            {% for error in form.usuario.errors %}
+                            <div class="invalid-feedback">
+                                {{ error }}
+                            </div>
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Contraseña -->
+                        <div class="mb-4">
+
+                            <label class="form-label-custom">
+                                Contraseña
+                            </label>
+
+                            <!-- Usa el campo clave definido en app/forms/auth.py. -->
+                            {{ form.clave(
+                            class="form-control" + (' is-invalid' if form.clave.errors else ''),
+                            placeholder="Ingresa tu contraseña",
+                            autocomplete="current-password"
+                            ) }}
+
+                            {% for error in form.clave.errors %}
+                            <div class="invalid-feedback">
+                                {{ error }}
+                            </div>
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Botón -->
+                        <div class="d-grid mt-4">
+
+                            <button type="submit" class="btn btn-login">
+                                {{ form.submit.label }}
+                                <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+
+                        </div>
+
+                        <!-- Recuperar contraseña -->
+                        <div class="text-center mt-4">
+                            <!-- Dirige al formulario real de recuperación de contraseña. -->
+                            <a href="{{ url_for('auth.recuperar_clave') }}" class="text-decoration-none form-text">
+                                ¿Olvidaste tu contraseña?
+                            </a>
+                        </div>
+
+                    </form>
+
+                    <!-- Mariposa -->
+                    <img src="{{ url_for('static', filename='img/Mariposa-GIF.gif') }}" class="mariposa-gif-1" alt="">
+
+                </div>
+
+                <p class="login-footer text-center text-white-50 mt-4 small">
+                    Sistema de Gestión del Desempeño
+                    <br>
+                    Comunidad Bonaventuriana
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block js %}
+<!-- Carga el comportamiento JavaScript del login desde la carpeta static global. -->
+<script src="{{ url_for('static', filename='auth/login/login.js') }}"></script>
+{% endblock %}

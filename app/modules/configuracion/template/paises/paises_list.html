@@ -1,0 +1,133 @@
+{% extends 'layout/loyout_base.html' %}
+{% block title %}SGD | Países{% endblock %}
+
+{% block body %}
+<main id="paisesPage"
+    data-open-create-modal="{{ 'true' if abrir_modal_creacion else 'false' }}"
+    data-open-edit-modal="{{ 'true' if abrir_modal_edicion else 'false' }}">
+    {# Las banderas permiten reabrir el modal correspondiente si falla la validación. #}
+    <div class="cabecera periodos-cabecera">
+        <div>
+            <span class="periodos-eyebrow">Configuración</span>
+            <h1 class="text-truncate">Países</h1>
+            <p class="periodos-description">Consulta y administra los países disponibles en el sistema.</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">Países</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="contenedor">
+        <div class="card periodos-card">
+            <div class="card-header periodos-toolbar">
+                <div class="periodos-title">
+                    <span class="material-symbols-rounded periodos-icon">public</span>
+                    <div>
+                        <h2>Listado de países</h2>
+                        <small id="paisesResultado">
+                            {{ pagination.items|length }} de {{ pagination.total }} registros
+                        </small>
+                    </div>
+                </div>
+                <div class="periodos-actions">
+                    <form class="periodos-search" method="get"
+                        action="{{ url_for('configuracion.paises.list_paises') }}" data-table-search>
+                        <button class="table-search-button" type="submit" aria-label="Buscar países">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                        <input id="buscarPais" name="q" type="search" value="{{ search_query }}"
+                            placeholder="Buscar país..." autocomplete="off" aria-label="Buscar países">
+                    </form>
+                    <button type="button" class="btn btn-periodo" data-bs-toggle="modal"
+                        data-bs-target="#crearPaisModal">
+                        <i class="fas fa-plus"></i> Nuevo país
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body table-wrapper">
+                <table id="paisesTable" class="table tabla-app align-middle">
+                    <thead>
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Nombre</th>
+                            <th>ISO 2</th>
+                            <th>ISO 3</th>
+                            <th>Código</th>
+                            <th>Código telefónico</th>
+                            <th>Bandera</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pais in paises %}
+                        <tr data-pais-row>
+                            {# El número visible conserva la posición global dentro de la paginación. #}
+                            <td class="align-middle">{{ pagination.first + loop.index0 }}</td>
+                            <td class="align-middle">{{ pais.nombre }}</td>
+                            <td class="align-middle text-center">{{ pais.iso2 or '—' }}</td>
+                            <td class="align-middle text-center">{{ pais.iso3 or '—' }}</td>
+                            <td class="align-middle text-center">{{ pais.codigo or '—' }}</td>
+                            <td class="align-middle text-center">{{ pais.codigo_telefonico or '—' }}</td>
+                            <td class="align-middle text-center">{{ pais.bandera or '—' }}</td>
+                            <td class="align-middle text-center">
+                                <span class="material-symbols-rounded"
+                                    style="color: {{ '#16a34a' if pais.activo else '#dc2626' }};"
+                                    title="{{ 'Activo' if pais.activo else 'Inactivo' }}">
+                                    {{ 'check_circle' if pais.activo else 'cancel' }}
+                                </span>
+                                <span class="visually-hidden">
+                                    {{ 'Activo' if pais.activo else 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-center">
+                                {# El botón transporta los campos que paises.js copia al modal. #}
+                                <button type="button" class="btn btn-sm btn-warning btn-editar-pais"
+                                    data-bs-toggle="modal" data-bs-target="#editarPaisModal"
+                                    data-pais-url="{{ url_for('configuracion.paises.edit_pais', pais_id=encode_id(pais.id_pais), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+                                    data-pais-id="{{ encode_id(pais.id_pais) }}"
+                                    data-pais-nombre="{{ pais.nombre }}"
+                                    data-pais-iso2="{{ pais.iso2 or '' }}"
+                                    data-pais-iso3="{{ pais.iso3 or '' }}"
+                                    data-pais-codigo="{{ pais.codigo or '' }}"
+                                    data-pais-codigo-telefonico="{{ pais.codigo_telefonico or '' }}"
+                                    data-pais-bandera="{{ pais.bandera or '' }}"
+                                    data-pais-activo="{{ 'true' if pais.activo else 'false' }}"
+                                    aria-label="Editar {{ pais.nombre }}">
+                                    <span class="material-symbols-rounded">edit</span>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="tabla-empty">
+                                <i class="fas fa-{{ 'magnifying-glass' if search_query else 'earth-americas' }}"></i>
+                                <strong>
+                                    {{ 'No encontramos países con esa búsqueda' if search_query else 'No hay países registrados' }}
+                                </strong>
+                                <span>
+                                    {{ 'Prueba con otro nombre, código o estado.' if search_query else 'Agrega un país para comenzar.' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include 'partials/pagination.html' %}
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block page_modals %}
+    {# Los formularios de alta y edición se mantienen separados del listado. #}
+    {% include 'paises/paises_modal.html' %}
+{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('configuracion.static', filename='paises/paises.js') }}"></script>
+{% endblock %}

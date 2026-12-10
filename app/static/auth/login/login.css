@@ -1,0 +1,50 @@
+/* Estilos exclusivos de la pantalla de inicio de sesión. */
+.brand {
+    margin-bottom: 30px;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-align: center;
+}
+
+.brand span {
+    color: #e879f9;
+}
+
+.form-subtitle {
+    margin-bottom: 35px;
+    color: rgba(255, 255, 255, .65);
+    font-size: 14px;
+    text-align: center;
+}
+
+.login-footer {
+    width: 100%;
+    max-width: 440px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.btn-login {
+    min-height: 54px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    background: linear-gradient(110deg, var(--auth-primary), var(--auth-secondary));
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(168, 85, 247, .3);
+    transition: all .3s ease;
+}
+
+.btn-login:hover {
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(236, 72, 153, .4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-login {
+        transition: none;
+    }
+}

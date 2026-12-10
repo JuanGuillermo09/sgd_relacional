@@ -1,0 +1,125 @@
+{# Modal de alta: reutiliza el formulario enviado por la ruta del listado. #}
+<div class="modal fade" id="crearUnidadModal" tabindex="-1"
+    aria-labelledby="crearUnidadModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">domain_add</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="crearUnidadModalLabel">Nueva unidad</h1>
+                        <p>Registra una unidad organizacional.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="crearUnidadForm" method="POST" action="{{ url_for('units.create_unidad') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.codigo.label(class="form-label") }}
+                        {{ form.codigo(class="form-control", maxlength="50", placeholder="Código de la unidad") }}
+                        {% for error in form.codigo.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.nombre.label(class="form-label") }}
+                        {{ form.nombre(class="form-control", maxlength="100", placeholder="Nombre de la unidad") }}
+                        {% for error in form.nombre.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.descripcion.label(class="form-label") }}
+                        {{ form.descripcion(class="form-control", rows="3", placeholder="Descripción opcional") }}
+                        {% for error in form.descripcion.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.id_supervisor.label(class="form-label") }}
+                        {{ form.id_supervisor(class="form-control", maxlength="36", placeholder="UUID de la persona supervisora (opcional)") }}
+                        {% for error in form.id_supervisor.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="status-field mb-3">
+                        {{ form.activo(class="form-check-input") }}
+                        {{ form.activo.label(class="form-check-label") }}
+                        <small>Indica si el registro está activo.</small>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar unidad</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Modal de edición: JavaScript completa los campos usando los datos de la fila. #}
+<div class="modal fade" id="editarUnidadModal" tabindex="-1"
+    aria-labelledby="editarUnidadModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">domain</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="editarUnidadModalLabel">Editar unidad</h1>
+                        <p>Actualiza los datos de la unidad seleccionada.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editarUnidadForm" method="POST">
+                    {{ edit_form.csrf_token }}
+                    <div class="mb-3">
+                        <label class="form-label" for="editarUnidadCodigo">Código</label>
+                        <input id="editarUnidadCodigo" name="codigo" class="form-control" maxlength="50" required>
+                        {% for error in edit_form.codigo.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="editarUnidadNombre">Nombre</label>
+                        <input id="editarUnidadNombre" name="nombre" class="form-control" maxlength="100" required>
+                        {% for error in edit_form.nombre.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="editarUnidadDescripcion">Descripción</label>
+                        <textarea id="editarUnidadDescripcion" name="descripcion" class="form-control" rows="3"></textarea>
+                        {% for error in edit_form.descripcion.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="editarUnidadSupervisor">ID del supervisor</label>
+                        <input id="editarUnidadSupervisor" name="id_supervisor" class="form-control" maxlength="36">
+                        {% for error in edit_form.id_supervisor.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="status-field mb-3">
+                        <input id="editarUnidadActiva" name="activo" class="form-check-input" type="checkbox">
+                        <label class="form-check-label" for="editarUnidadActiva">Activa</label>
+                        <small>Indica si el registro está activo.</small>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,265 @@
+{# Formularios independientes para alta y edición de usuarios. #}
+<div class="modal fade" id="crearUsuarioModal" tabindex="-1" aria-labelledby="crearUsuarioModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg user-form-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">category</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="crearUsuarioModalLabel">Nuevo usuario</h1>
+                        <p>Registra un usuario para acceder al sistema.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST"
+                    action="{{ url_for('configuracion.usuarios.create_usuario', page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}">
+                    {# Incluye el token CSRF y conserva errores junto a cada campo. #}
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.asociar_persona.label(class="form-label") }}
+                        {{ form.asociar_persona(id="crearUsuarioAsociarPersona",
+                        class="form-select") }}
+                        {% for error in form.asociar_persona.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div id="crearUsuarioPersonaPanel" class="mb-3"
+                        {% if form.asociar_persona.data != "si" %}hidden{% endif %}>
+                        {% set selected_create_person = namespace(name='') %}
+                        {% for persona in personas_creacion %}
+                        {% if form.id_persona.data and form.id_persona.data|string == persona.id_persona|string %}
+                        {% set selected_create_person.name = persona.nombre %}
+                        {% endif %}
+                        {% endfor %}
+                        {{ form.id_persona.label(class="form-label") }}
+                        <div class="person-picker" data-person-picker>
+                            <input id="crearUsuarioBuscarPersona" class="form-control"
+                                type="search" role="combobox" aria-autocomplete="list"
+                                aria-expanded="false" aria-controls="crearUsuarioOpcionesPersona"
+                                aria-label="Buscar y seleccionar persona activa"
+                                placeholder="Busca una persona por nombre..."
+                                autocomplete="off" data-persona-input
+                                value="{{ selected_create_person.name }}">
+                            <input id="crearUsuarioIdPersona" type="hidden" name="id_persona"
+                                value="{{ form.id_persona.data or '' }}" data-persona-value>
+                            <div id="crearUsuarioOpcionesPersona" class="person-picker-options"
+                                role="listbox" data-persona-options hidden>
+                            {% for persona in personas_creacion %}
+                            <button type="button" class="person-picker-option" role="option"
+                                aria-selected="false" data-persona-option
+                                data-person-id="{{ persona.id_persona }}"
+                                data-person-name="{{ persona.nombre }}">
+                                {{ persona.nombre }}
+                            </button>
+                            {% endfor %}
+                            <div class="person-picker-empty" data-persona-empty hidden>
+                                No se encontraron personas con ese nombre.
+                            </div>
+                            </div>
+                        </div>
+                        {% for error in form.id_persona.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                        {% if not personas_creacion %}
+                        <div class="form-text">No hay personas activas disponibles para asociar.</div>
+                        {% endif %}
+                    </div>
+                    <div id="crearUsuarioDatosPanel"
+                        {% if form.asociar_persona.data not in ("si", "no") %}hidden{% endif %}>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            {{ form.usuario.label(class="form-label") }}
+                            {{ form.usuario(class="form-control", maxlength="100", required=true) }}
+                            {% for error in form.usuario.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            {{ form.nombre.label(class="form-label") }}
+                            {{ form.nombre(id="crearUsuarioNombre", class="form-control",
+                            maxlength="100", required=true) }}
+                            {% for error in form.nombre.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            {{ form.clave.label(class="form-label") }}
+                            {{ form.clave(class="form-control", maxlength="100", required=true,
+                            autocomplete="new-password") }}
+                            {% for error in form.clave.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            {{ form.confirmar_clave.label(class="form-label") }}
+                            {{ form.confirmar_clave(id="crearUsuarioConfirmarClave", class="form-control",
+                            maxlength="100", required=true,
+                            autocomplete="new-password") }}
+                            {% for error in form.confirmar_clave.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 mb-2">
+                            {{ form.correo.label(class="form-label") }}
+                            {{ form.correo(class="form-control", maxlength="100", required=true) }}
+                            {% for error in form.correo.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="status-field mb-2">
+                        {{ form.activo(class="form-check-input") }}
+                        {{ form.activo.label(class="form-check-label") }}
+                        <small>Indica si el registro está activo.</small>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar usuario</button>
+                    </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editarUsuarioModal" tabindex="-1" aria-labelledby="editarUsuarioModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg user-form-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">edit_note</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="editarUsuarioModalLabel">Editar usuario</h1>
+                        <p>Actualiza la información de este usuario.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editarUsuarioForm" method="POST" enctype="multipart/form-data"
+                    data-edit-url="{{ url_for('configuracion.usuarios.edit_usuario', usuario_id=encode_id(usuario_id), page=pagination.page if usuario_id else None, q=search_query or None) if usuario_id else '' }}">
+                    {# usuarios.js asigna el destino y completa los campos desde la fila. #}
+                    {{ edit_form.csrf_token }}
+                    <div class="row align-items-center mb-2">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label" for="editarUsuarioImagen">Imagen</label>
+                            <input id="editarUsuarioImagen" name="imagen" class="form-control" type="file"
+                                accept="image/png,image/jpeg,image/webp">
+                            {% for error in edit_form.imagen.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-6 mb-2">
+                            <img id="editarUsuarioImagenPreview"
+                                src="{{ url_for('static', filename='uploads/' ~ (usuario_edicion.imagen if usuario_edicion else 'avatar/avatar.png')) }}"
+                                alt="Vista previa de la foto" class="user-photo-preview">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label" for="editarUsuarioUsuario">Usuario</label>
+                            <input id="editarUsuarioUsuario" name="usuario" class="form-control" maxlength="100"
+                                value="{{ edit_form.usuario.data or '' }}" required>
+                            {% for error in edit_form.usuario.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label" for="editarUsuarioNombre">Nombre</label>
+                            <input id="editarUsuarioNombre" name="nombre" class="form-control" maxlength="100"
+                                value="{{ edit_form.nombre.data or '' }}" required>
+                            {% for error in edit_form.nombre.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label" for="editarUsuarioCorreo">Correo</label>
+                            <input id="editarUsuarioCorreo" name="correo" class="form-control" maxlength="100"
+                                value="{{ edit_form.correo.data or '' }}" required>
+                            {% for error in edit_form.correo.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        {% set selected_edit_person = namespace(name='') %}
+                        {% for persona in personas_edicion %}
+                        {% if edit_form.id_persona.data and edit_form.id_persona.data|string == persona.id_persona|string %}
+                        {% set selected_edit_person.name = persona.nombre %}
+                        {% endif %}
+                        {% endfor %}
+                        <label class="form-label" for="editarUsuarioBuscarPersona">
+                            Persona asociada
+                        </label>
+                        <div class="person-picker" data-person-picker>
+                            <input id="editarUsuarioBuscarPersona" class="form-control"
+                                type="search" role="combobox" aria-autocomplete="list"
+                                aria-expanded="false" aria-controls="editarUsuarioOpcionesPersona"
+                                aria-label="Buscar y seleccionar persona"
+                                placeholder="Busca una persona por nombre..."
+                                autocomplete="off" data-persona-input
+                                value="{{ selected_edit_person.name }}">
+                            <input id="editarUsuarioIdPersona" type="hidden" name="id_persona"
+                                value="{{ edit_form.id_persona.data or '' }}" data-persona-value>
+                            <div id="editarUsuarioOpcionesPersona" class="person-picker-options"
+                                role="listbox" data-persona-options hidden>
+                            <button type="button" class="person-picker-option" role="option"
+                                aria-selected="false" data-persona-option data-person-id=""
+                                data-person-name="">
+                                Sin persona asociada
+                            </button>
+                            {% for persona in personas_edicion %}
+                            <button type="button" class="person-picker-option" role="option"
+                                aria-selected="false" data-persona-option
+                                data-person-id="{{ persona.id_persona }}"
+                                data-person-name="{{ persona.nombre }}">
+                                {{ persona.nombre }}{% if not persona.activo %} (inactiva, relación actual){% endif %}
+                            </button>
+                            {% endfor %}
+                            <div class="person-picker-empty" data-persona-empty hidden>
+                                No se encontraron personas con ese nombre.
+                            </div>
+                            </div>
+                        </div>
+                        {% for error in edit_form.id_persona.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% set role_form = edit_form %}
+                    {% set role_picker_id = "editarUsuarioRolesPicker" %}
+                    {% set role_picker_label_id = "editarUsuarioRolesLabel" %}
+                    {% include 'usuarios/user_role_picker.html' %}
+                    <div class="status-field mb-2">
+                        <input id="editarUsuarioActivo" name="activo" class="form-check-input" type="checkbox"
+                            {{ 'checked' if edit_form.activo.data else '' }}>
+                        <label class="form-check-label" for="editarUsuarioActivo">Activo</label>
+                        <small>Indica si el registro está activo.</small>
+                        {% for error in edit_form.activo.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

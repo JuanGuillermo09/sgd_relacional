@@ -1,0 +1,128 @@
+{% extends 'layout/loyout_base.html' %}
+{% block title %}SGD | Períodos{% endblock %}
+
+{% block body %}
+
+{# La vista contiene los filtros, la tabla paginada y el acceso a ambos modales. #}
+<main>
+    <div class="cabecera periodos-cabecera">
+        <div>
+            <span class="periodos-eyebrow">Gestión académica</span>
+            <h1 class="text-truncate">Períodos</h1>
+            <p class="periodos-description">Consulta y administra los períodos de evaluación.</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">Períodos</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="contenedor">
+        {% if form.errors %}
+        <div class="alert alert-danger">Ocurrió un error al procesar la solicitud. Inténtalo nuevamente.</div>
+        {% endif %}
+
+        <div class="card periodos-card">
+            <div class="card-header periodos-toolbar">
+                <div class="periodos-title">
+                    <span class="material-symbols-rounded periodos-icon">calendar_month</span>
+
+                    <div>
+                        <h2>Listado de períodos</h2>
+                        <small id="periodosResultado">
+                            {{ pagination.items|length }} de {{ pagination.total }} registros
+                        </small>
+                    </div>
+                </div>
+                <div class="periodos-actions">
+                    <form class="periodos-search" method="get"
+                        action="{{ url_for('periods.list_periods') }}" data-table-search>
+                        <button class="table-search-button" type="submit" aria-label="Buscar períodos">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                        <input id="buscarPeriodo" name="q" type="search" value="{{ search_query }}"
+                            placeholder="Buscar período..." autocomplete="off" aria-label="Buscar períodos">
+                    </form>
+                    <button type="button" class="btn btn-periodo" data-bs-toggle="modal"
+                        data-bs-target="#staticBackdrop">
+                        <i class="fas fa-plus"></i> Nuevo período
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body table-wrapper">
+                <table id="dataTable" class="table tabla-app align-middle">
+                    <thead>
+                        <tr class="text-center">
+                            <th width="1px">#</th>
+                            <th>Nombre</th>
+                            <th width="100px">Fecha Inicial</th>
+                            <th width="100px">Fecha Final</th>
+                            <th width="1px">Estado</th>
+                            <th width="1px"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {# Cada fila expone los datos que el modal de edición necesita. #}
+                        {% for periodo in periodos %}
+                        <tr>
+                            <td class="align-middle">{{ pagination.first + loop.index0 }}</td>
+                            <td class="align-middle">{{ periodo.nombre }}</td>
+                            <td class="align-middle text-center">{{ periodo.fecha_inicio }}</td>
+                            <td class="align-middle text-center">{{ periodo.fecha_fin }}</td>
+                            <td class="align-middle text-center">
+                                <span class="material-symbols-rounded"
+                                    style="color: {{ '#16a34a' if periodo.activo else '#dc2626' }};"
+                                    title="{{ 'Activo' if periodo.activo else 'Inactivo' }}">
+                                    {{ 'check_circle' if periodo.activo else 'cancel' }}
+                                </span>
+
+                                <span class="visually-hidden">
+                                    {{ 'Activo' if periodo.activo else 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="align-middle">
+                                <button type="button" class="btn btn-sm btn-warning btn-editar-periodo"
+                                    data-bs-toggle="modal" data-bs-target="#editarPeriodoModal"
+                                    data-periodo-id="{{ encode_id(periodo.id_periodo_evaluaciones) }}"
+                                    data-periodo-url="{{ url_for('periods.edit_period', period_id=encode_id(periodo.id_periodo_evaluaciones), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+                                    data-periodo-nombre="{{ periodo.nombre }}"
+                                    data-periodo-inicio="{{ periodo.fecha_inicio.isoformat() }}"
+                                    data-periodo-fin="{{ periodo.fecha_fin.isoformat() }}"
+                                    aria-label="Editar {{ periodo.nombre }}">
+                                    <span class="material-symbols-rounded">edit</span>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="tabla-empty">
+                                <i class="fas fa-magnifying-glass"></i>
+                                <strong>
+                                    {{ 'No encontramos períodos con esa búsqueda' if search_query else 'No hay períodos registrados' }}
+                                </strong>
+                                <span>
+                                    {{ 'Prueba con otro nombre, fecha o estado.' if search_query else 'Agrega un período para comenzar.' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include 'partials/pagination.html' %}
+        </div>
+    </div>
+</main>
+
+{% endblock %}
+
+{% block page_modals %}
+    {# Alta y edición se presentan desde el listado de periodos. #}
+    {% include 'periods_modal.html' %}
+{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('periods.static', filename='periods.js') }}"></script>
+{% endblock %}

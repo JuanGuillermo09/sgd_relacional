@@ -1,0 +1,166 @@
+/* Componente global para tablas */
+/* El contenedor permite desplazamiento horizontal cuando la tabla no cabe. */
+.table-wrapper {
+    padding: 0;
+    overflow-x: auto;
+}
+
+.tabla-app {
+    min-width: 680px;
+    margin: 0;
+    color: #45485a;
+}
+
+.tabla-app thead th {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid #eae7f0;
+    background: #fbfaff;
+    color: #74798a;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.tabla-app tbody td {
+    padding: 0.95rem 1rem;
+    border-color: #f0eef5;
+    vertical-align: middle;
+}
+
+.tabla-app tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.tabla-app tbody tr:hover {
+    background: #fcf9ff;
+}
+
+.tabla-app tbody td:nth-child(2) {
+    color: #302b47;
+    font-weight: 700;
+}
+
+.tabla-user-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.tabla-user-cell > div {
+    min-width: 0;
+}
+
+.tabla-user-cell strong {
+    color: #302b47;
+}
+
+.tabla-user-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.tabla-app .btn-warning {
+    border: 0;
+    border-radius: 0.5rem;
+    background: #fff4d6;
+    color: #b7791f;
+}
+
+.tabla-empty td {
+    /* Centra el mensaje que reemplaza las filas cuando no hay resultados. */
+    padding: 3rem 1rem !important;
+    border: 0;
+    text-align: center;
+}
+
+.tabla-empty i,
+.tabla-empty strong,
+.tabla-empty span {
+    display: block;
+}
+
+.tabla-empty i {
+    margin-bottom: 0.7rem;
+    color: #c084fc;
+    font-size: 1.8rem;
+}
+
+.tabla-empty strong {
+    color: #403957;
+}
+
+.tabla-empty span {
+    margin-top: 0.25rem;
+    color: #9296a5;
+    font-size: 0.9rem;
+}
+
+.periodos-card .table-pagination-footer {
+    border-top: 1px solid #f0eef5;
+    background: #fff;
+}
+
+.table-pagination-footer > .text-muted {
+    color: #8b90a0 !important;
+}
+
+.table-pagination {
+    /* Mantiene los controles de paginación compactos y alineados. */
+    gap: 0.3rem;
+}
+
+.table-pagination .page-item .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    min-height: 2rem;
+    margin-left: 0;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid #e3e0eb;
+    border-radius: 0.55rem;
+    background: #fff;
+    color: #7c3aed;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.table-pagination .page-item .page-link:hover,
+.table-pagination .page-item .page-link:focus-visible {
+    border-color: #d8b4fe;
+    background: #f5edff;
+    color: #6d28d9;
+}
+
+.table-pagination .page-item.active .page-link {
+    border-color: transparent;
+    background: linear-gradient(110deg, #a855f7, #ec4899);
+    color: #fff;
+    box-shadow: 0 5px 12px rgba(168, 85, 247, 0.2);
+}
+
+.table-pagination .page-item.disabled .page-link {
+    background: #fbfaff;
+    color: #b7b2c4;
+}
+
+@media (max-width: 768px) {
+    /* Conserva legibles las columnas y reorganiza el pie en tabletas/teléfonos. */
+    .tabla-app {
+        min-width: 620px;
+    }
+
+    .table-pagination-footer {
+        align-items: stretch !important;
+    }
+
+    .table-pagination-footer > .text-muted {
+        text-align: center;
+    }
+}

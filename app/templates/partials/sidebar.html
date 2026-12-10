@@ -1,0 +1,247 @@
+<aside class="sidebar" id="sidebarMenu">
+
+    <div class="menu-content">
+
+        <div class="user-panel p-3">
+            <div class="profile-section">
+
+                <img id="profileImage"
+                    src="{{ safe_url_for('static', filename='uploads/' + user_image, v=image_version(user_image)) }}"
+                    class="profile-photo" loading="lazy">
+
+                <h4 class="profile-name mt-2 text-break">
+                    {{ user_name | upper }}
+                </h4>
+
+            </div>
+        </div>
+
+        <ul class="nav nav-pills flex-column sidebar-menu">
+
+            <li class="nav-item">
+                <a class="nav-link{{ ' active' if request.endpoint == 'panel.panel' else '' }}"
+                    href="{{ url_for('panel.panel') }}">
+                    <span class="material-symbols-rounded">home</span>
+                    Panel Principal
+                </a>
+            </li>
+
+            {% set current_blueprint = request.blueprint|replace('configuracion.', '') if request.blueprint else '' %}
+            {% set document_menu = namespace(active=current_blueprint in ['people','units', 'periods']) %}
+            {% for modulo in user_modules %}
+            {% set module_blueprint = modulo.endpoint.rsplit('.', 1)[0] if '.' in modulo.endpoint else modulo.nombre %}
+            {% if current_blueprint == module_blueprint %}
+            {% set document_menu.active = true %}
+            {% endif %}
+            {% endfor %}
+            {% if can_access('people', 'list_people') or can_access('units', 'list_units') or can_access('periods', 'list_periods') or user_modules %}
+            <li class="nav-item has-submenu">
+                <button
+                    class="nav-link d-flex justify-content-between align-items-center submenu-toggle{{ ' active' if document_menu.active else '' }}"
+                    type="button" aria-expanded="false" aria-controls="documentalSubmenu">
+                    <span>
+                        <span class="material-symbols-rounded">folder_managed</span>
+                        Sistema de gestión documental
+                    </span>
+                    <span class="material-symbols-rounded arrow">
+                        chevron_left
+                    </span>
+                </button>
+                <ul class="nav flex-column submenu" id="documentalSubmenu" hidden>
+                    {% if can_access('people', 'list_people') %}
+                    <li class="nav-item">
+                        <a class="nav-link{{ ' active' if current_blueprint == 'people' else '' }}"
+                            href="{{ url_for('people.list_people') }}">
+                            <span class="ps-4">
+                                <span class="material-symbols-rounded">person</span>
+                                Personas
+                            </span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if can_access('units', 'list_units') %}
+                    <li class="nav-item">
+                        <a class="nav-link{{ ' active' if current_blueprint == 'units' else '' }}"
+                            href="{{ url_for('units.list_units') }}">
+                            <span class="ps-4">
+                                <span class="material-symbols-rounded">apartment</span>
+                                Unidades
+                            </span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if can_access('periods', 'list_periods') %}
+                    <li class="nav-item">
+                        <a class="nav-link{{ ' active' if current_blueprint == 'periods' else '' }}"
+                            href="{{ url_for('periods.list_periods') }}">
+                            <span class="ps-4">
+                                <span class="material-symbols-rounded">calendar_month</span>
+                                Períodos
+                            </span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if user_modules %}
+                    {% for modulo in user_modules %}
+                    {% set module_endpoint = modulo.endpoint if '.' in modulo.endpoint else modulo.nombre ~ '.' ~
+                    modulo.endpoint %}
+                    <li class="nav-item">
+                        <a class="nav-link{{ ' active' if request.endpoint == module_endpoint else '' }}"
+                            href="{{ safe_url_for(module_endpoint) }}">
+                            <span class="ps-4">
+                                <span class="material-symbols-rounded">extension</span>
+                                {{ modulo.descripcion or 'Sin descripción' }}
+                            </span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                    {% endif %}
+                </ul>
+            </li>
+            {% endif %}
+
+
+            {% if can_access('paises', 'list_paises') or can_access('departamentos', 'list_departamentos') or
+            can_access('ciudades', 'list_ciudades') or can_access('categorias', 'list_categorias') or
+            can_access('lista_valores', 'lista_valores') or can_access('roles', 'list_roles') or can_access('modulos',
+            'list_modulos') or can_access('usuarios', 'list_usuarios') %}
+            <li class="nav-item has-submenu">
+                    <button
+                    class="nav-link d-flex justify-content-between align-items-center submenu-toggle{{ ' active' if current_blueprint in ['paises', 'departamentos', 'ciudades', 'categorias', 'lista_valores', 'roles', 'modulos', 'usuarios'] else '' }}"
+                    type="button" aria-expanded="false" aria-controls="configSubmenu">
+                    <span>
+                        <span class="material-symbols-rounded">settings</span>
+                        Configuración
+                    </span>
+                    <span class="material-symbols-rounded arrow">
+                        chevron_left
+                    </span>
+                </button>
+                <ul class="nav flex-column submenu" id="configSubmenu" hidden>
+                    {% if can_access('paises', 'list_paises') or can_access('departamentos', 'list_departamentos') or
+                    can_access('ciudades', 'list_ciudades') %}
+                    <li class="nav-item has-submenu">
+                        <button
+                            class="nav-link d-flex justify-content-between align-items-center submenu-toggle{{ ' active' if current_blueprint in ['paises', 'departamentos', 'ciudades'] else '' }}"
+                            type="button" aria-expanded="false" aria-controls="ubicacionSubmenu">
+                            <span>
+                                <span class="material-symbols-rounded">location_on</span>
+                                Ubicación
+                            </span>
+                            <span class="material-symbols-rounded arrow">chevron_left</span>
+                        </button>
+                        <ul class="nav flex-column submenu" id="ubicacionSubmenu" hidden>
+                            {% if can_access('paises', 'list_paises') %}
+                            <li class="nav-item">
+                                <a class="nav-link{{ ' active' if current_blueprint == 'paises' else '' }}"
+                                    href="{{ url_for('configuracion.paises.list_paises') }}">
+                                    <span class="material-symbols-rounded">public</span>
+                                    Países
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% if can_access('departamentos', 'list_departamentos') %}
+                            <li class="nav-item">
+                                <a class="nav-link{{ ' active' if current_blueprint == 'departamentos' else '' }}"
+                                    href="{{ url_for('configuracion.departamentos.list_departamentos') }}">
+                                    <span class="material-symbols-rounded">map</span>
+                                    Departamentos
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% if can_access('ciudades', 'list_ciudades') %}
+                            <li class="nav-item">
+                                <a class="nav-link{{ ' active' if current_blueprint == 'ciudades' else '' }}"
+                                    href="{{ url_for('configuracion.ciudades.list_ciudades') }}">
+                                    <span class="material-symbols-rounded">location_city</span>
+                                    Ciudades
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                    {% endif %}
+                    {% if can_access('categorias', 'list_categorias') or can_access('lista_valores', 'lista_valores') %}
+                    <li class="nav-item has-submenu">
+                        <button
+                            class="nav-link d-flex justify-content-between align-items-center submenu-toggle{{ ' active' if current_blueprint in ['categorias', 'lista_valores'] else '' }}"
+                            type="button" aria-expanded="false" aria-controls="utilidadesSubmenu">
+                            <span>
+                                <span class="material-symbols-rounded">build</span>
+                                Utilidades
+                            </span>
+                            <span class="material-symbols-rounded arrow">chevron_left</span>
+                        </button>
+                        <ul class="nav flex-column submenu" id="utilidadesSubmenu" hidden>
+                            {% if can_access('categorias', 'list_categorias') %}
+                            <li class="nav-item">
+                                <a class="nav-link{{ ' active' if current_blueprint == 'categorias' else '' }}"
+                                    href="{{ url_for('configuracion.categorias.list_categorias') }}">
+                                    <span class="material-symbols-rounded">sell</span>
+                                    Categorías
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% if can_access('lista_valores', 'lista_valores') %}
+                            <li class="nav-item">
+                                <a class="nav-link{{ ' active' if current_blueprint == 'lista_valores' else '' }}"
+                                    href="{{ url_for('configuracion.lista_valores.lista_valores') }}">
+                                    <span class="material-symbols-rounded">checklist</span>
+                                    Lista Valores
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                    {% endif %}
+                    {% if can_access('roles', 'list_roles') or can_access('modulos', 'list_modulos') or
+                    can_access('usuarios', 'list_usuarios') %}
+                    <li class="nav-item has-submenu">
+                        <button
+                            class="nav-link d-flex justify-content-between align-items-center submenu-toggle{{ ' active' if current_blueprint in ['roles', 'modulos', 'usuarios'] else '' }}"
+                            type="button" aria-expanded="false" aria-controls="permisosSubmenu">
+                            <span>
+                                <span class="material-symbols-rounded">admin_panel_settings</span>
+                                Permisos
+                            </span>
+                            <span class="material-symbols-rounded arrow">chevron_left</span>
+                        </button>
+                        <ul class="nav flex-column submenu" id="permisosSubmenu" hidden>
+                            {% if can_access('roles', 'list_roles') %}
+                            <li class="nav-item">
+                                <a class="nav-link{{ ' active' if current_blueprint == 'roles' else '' }}"
+                                    href="{{ url_for('configuracion.roles.list_roles') }}">
+                                    <span class="material-symbols-rounded">manage_accounts</span>
+                                    Roles
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% if can_access('modulos', 'list_modulos') %}
+                            <li class="nav-item">
+                                <a class="nav-link{{ ' active' if current_blueprint == 'modulos' else '' }}"
+                                    href="{{ url_for('configuracion.modulos.list_modulos') }}">
+                                    <span class="material-symbols-rounded">apps</span>
+                                    Modulos
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% if can_access('usuarios', 'list_usuarios') %}
+                            <li class="nav-item">
+                                <a class="nav-link{{ ' active' if current_blueprint == 'usuarios' else '' }}"
+                                    href="{{ url_for('configuracion.usuarios.list_usuarios') }}">
+                                    <span class="material-symbols-rounded">manage_accounts</span>
+                                    Usuarios
+                                </a>
+                            </li>
+                            {% endif %}
+
+                        </ul>
+                    </li>
+                    {% endif %}
+                </ul>
+            </li>
+            {% endif %}
+
+        </ul>
+    </div>
+</aside>

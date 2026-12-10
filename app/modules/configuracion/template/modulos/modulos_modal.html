@@ -1,0 +1,73 @@
+<div class="modal fade" id="editarModuloModal" tabindex="-1" aria-labelledby="editarModuloModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-heading">
+                    <span class="modal-icon" aria-hidden="true">
+                        <span class="material-symbols-rounded">extension</span>
+                    </span>
+                    <div>
+                        <h1 class="modal-title fs-5" id="editarModuloModalLabel">Editar módulo</h1>
+                        <p>Actualiza los datos del módulo registrado.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editarModuloForm" method="POST"
+                    data-edit-url="{{ url_for('configuracion.modulos.edit_modulo', modulo_id=encode_id(modulo_id), page=pagination.page if modulo_id else None, q=search_query or None) if modulo_id else '' }}">
+                    {{ edit_form.csrf_token }}
+                    <div class="mb-3">
+                        <label class="form-label" for="editarModuloNombre">Nombre</label>
+                        <input id="editarModuloNombre" class="form-control" maxlength="100"
+                            value="{{ modulo_edicion.nombre if modulo_edicion else '' }}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="editarModuloDescripcion">Descripción</label>
+                        <textarea id="editarModuloDescripcion" class="form-control" maxlength="100"
+                            rows="4" disabled>{{ modulo_edicion.descripcion if modulo_edicion else '' }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarModuloIcono">Icono</label>
+                            <input id="editarModuloIcono" class="form-control" maxlength="255"
+                                value="{{ modulo_edicion.icono if modulo_edicion else '' }}" disabled>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="editarModuloEndpoint">Endpoint</label>
+                            <input id="editarModuloEndpoint" class="form-control" maxlength="50"
+                                value="{{ modulo_edicion.endpoint if modulo_edicion else '' }}" disabled>
+                        </div>
+                    </div>
+                    <div class="status-field mb-3">
+                        <input id="editarModuloActivo" name="activo" class="form-check-input" type="checkbox"
+                            {{ 'checked' if edit_form.activo.data else '' }}>
+                        <label class="form-check-label" for="editarModuloActivo">Activo</label>
+                        <small>Indica si el registro está activo.</small>
+                        {% for error in edit_form.activo.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <hr>
+                        <h6>Acciones disponibles en este módulo</h6>
+                        <ul class="list-unstyled d-flex flex-wrap gap-2 mb-4" id="acciones-modulo">
+                            {% if abrir_modal_edicion and modulo_id in acciones_por_modulo %}
+                            {% for a in acciones_por_modulo[modulo_id] %}
+                            <li><span class="badge bg-secondary">{{ a.etiqueta }}</span></li>
+                            {% endfor %}
+                            {% endif %}
+                        </ul>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,153 @@
+{% extends 'layout/loyout_base.html' %}
+{% block title %}SGD | Unidades{% endblock %}
+
+{% block body %}
+{# Pantalla principal: encabezado, búsqueda, tabla y navegación paginada. #}
+<main>
+    <div class="cabecera periodos-cabecera">
+        <div>
+            <span class="periodos-eyebrow">Gestión organizacional</span>
+            <h1 class="text-truncate">Unidades</h1>
+            <p class="periodos-description">Consulta y administra las unidades de la organización.</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">Unidades</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="contenedor">
+        <div class="card periodos-card">
+            <div class="card-header periodos-toolbar">
+                <div class="periodos-title">
+                    <span class="material-symbols-rounded periodos-icon">apartment</span>
+                    <div>
+                        <h2>Listado de unidades</h2>
+                        <small id="unidadesResultado">
+                            {{ pagination.items|length }} de {{ pagination.total }} registros
+                        </small>
+                    </div>
+                </div>
+                <div class="periodos-actions">
+                    <form class="periodos-search" method="get"
+                        action="{{ url_for('units.list_units') }}" data-table-search>
+                        <button class="table-search-button" type="submit" aria-label="Buscar unidades">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                        <input id="buscarUnidad" name="q" type="search" value="{{ search_query }}"
+                            placeholder="Buscar unidad..." autocomplete="off" aria-label="Buscar unidades">
+                    </form>
+                    <button type="button" class="btn btn-periodo" data-bs-toggle="modal"
+                        data-bs-target="#crearUnidadModal">
+                        <i class="fas fa-plus"></i> Nueva unidad
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body table-wrapper">
+                <table id="unidadesTable" class="table tabla-app align-middle">
+                    <thead>
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Supervisor (UUID)</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {# El número visible conserva la posición global en la paginación. #}
+                        {% for unidad in unidades %}
+                        <tr>
+                            <td class="align-middle">{{ pagination.first + loop.index0 }}</td>
+                            <td class="align-middle">{{ unidad.codigo }}</td>
+                            <td class="align-middle">{{ unidad.nombre }}</td>
+                            <td class="align-middle">{{ unidad.descripcion or '—' }}</td>
+                            <td class="align-middle">{{ unidad.id_supervisor or 'Sin supervisor' }}</td>
+                            <td class="align-middle text-center">
+                                <span class="material-symbols-rounded"
+                                    style="color: {{ '#16a34a' if unidad.activo else '#dc2626' }};"
+                                    title="{{ 'Activa' if unidad.activo else 'Inactiva' }}">
+                                    {{ 'check_circle' if unidad.activo else 'cancel' }}
+                                </span>
+                                <span class="visually-hidden">
+                                    {{ 'Activa' if unidad.activo else 'Inactiva' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-center">
+                                <button type="button" class="btn btn-sm btn-warning btn-editar-unidad"
+                                    data-bs-toggle="modal" data-bs-target="#editarUnidadModal"
+                                    data-unidad-url="{{ url_for('units.edit_unidad', unidad_id=encode_id(unidad.id_unidad), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+                                    data-unidad-codigo="{{ unidad.codigo }}"
+                                    data-unidad-nombre="{{ unidad.nombre }}"
+                                    data-unidad-descripcion="{{ unidad.descripcion or '' }}"
+                                    data-unidad-supervisor="{{ unidad.id_supervisor or '' }}"
+                                    data-unidad-activa="{{ 'true' if unidad.activo else 'false' }}"
+                                    aria-label="Editar {{ unidad.nombre }}">
+                                    <span class="material-symbols-rounded">edit</span>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="tabla-empty">
+                                <i class="fas fa-magnifying-glass"></i>
+                                <strong>
+                                    {{ 'No encontramos unidades con esa búsqueda' if search_query else 'No hay unidades registradas' }}
+                                </strong>
+                                <span>
+                                    {{ 'Prueba con otro código, nombre o supervisor.' if search_query else 'Agrega una unidad para comenzar.' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include 'partials/pagination.html' %}
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block page_modals %}
+    {# Los formularios de alta y edición comparten esta página de listado. #}
+    {% include 'units_modal.html' %}
+{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('units.static', filename='units.js') }}"></script>
+{# Si la validación del servidor falla, se reabre el modal con los datos ingresados. #}
+{% if abrir_modal_creacion %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("crearUnidadModal")
+        ).show();
+    });
+</script>
+{% endif %}
+{% if abrir_modal_edicion %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const modal = document.getElementById("editarUnidadModal");
+        const form = document.getElementById("editarUnidadForm");
+        form.action = {{ url_for('units.edit_unidad', unidad_id=encode_id(unidad_id), page=pagination.page if pagination.page > 1 else None, q=search_query or None)|tojson }};
+        document.getElementById("editarUnidadCodigo").value =
+            {{ (edit_form.codigo.data or '')|tojson }};
+        document.getElementById("editarUnidadNombre").value =
+            {{ (edit_form.nombre.data or '')|tojson }};
+        document.getElementById("editarUnidadDescripcion").value =
+            {{ (edit_form.descripcion.data or '')|tojson }};
+        document.getElementById("editarUnidadSupervisor").value =
+            {{ (edit_form.id_supervisor.data or '')|tojson }};
+        document.getElementById("editarUnidadActiva").checked =
+            {{ edit_form.activo.data|tojson }};
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+    });
+</script>
+{% endif %}
+{% endblock %}

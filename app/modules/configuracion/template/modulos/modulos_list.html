@@ -1,0 +1,124 @@
+{% extends 'layout/loyout_base.html' %}
+{% block title %}SGD | Módulos{% endblock %}
+
+{% block body %}
+<main id="modulosPage"
+    data-open-edit-modal="{{ 'true' if abrir_modal_edicion else 'false' }}">
+    <div class="cabecera periodos-cabecera">
+        <div>
+            <span class="periodos-eyebrow">Configuración</span>
+            <h1 class="text-truncate">Módulos</h1>
+            <p class="periodos-description">Consulta y administra los módulos de la aplicación.</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">Módulos</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="contenedor">
+        <div class="card periodos-card">
+            <div class="card-header periodos-toolbar">
+                <div class="periodos-title">
+                    <span class="material-symbols-rounded periodos-icon">apps</span>
+                    <div>
+                        <h2>Listado de módulos</h2>
+                        <small id="modulosResultado">
+                            {{ pagination.items|length }} de {{ pagination.total }} registros
+                        </small>
+                    </div>
+                </div>
+                <div class="periodos-actions">
+                    <form class="periodos-search" method="get"
+                        action="{{ url_for('configuracion.modulos.list_modulos') }}" data-table-search>
+                        <button class="table-search-button" type="submit" aria-label="Buscar módulos">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                        <input id="buscarModulo" name="q" type="search" value="{{ search_query }}"
+                            placeholder="Buscar módulo..." autocomplete="off" aria-label="Buscar módulos">
+                    </form>
+                    <form method="post" action="{{ url_for('configuracion.modulos.sync_modules') }}">
+                        {{ sync_form.csrf_token }}
+                        <button type="submit" class="btn btn-outline-primary">
+                            Sincronizar módulos
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card-body table-wrapper">
+                <table id="modulosTable" class="table tabla-app align-middle">
+                    <thead>
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Icono</th>
+                            <th>Endpoint</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for modulo in modulos %}
+                        <tr data-modulo-row>
+                            <td class="align-middle">{{ pagination.first + loop.index0 }}</td>
+                            <td class="align-middle">{{ modulo.nombre }}</td>
+                            <td class="align-middle">{{ modulo.descripcion or '—' }}</td>
+                            <td class="align-middle text-center">{{ modulo.icono or '—' }}</td>
+                            <td class="align-middle">{{ modulo.endpoint }}</td>
+                            <td class="align-middle text-center">
+                                <span class="material-symbols-rounded"
+                                    style="color: {{ '#16a34a' if modulo.activo else '#dc2626' }};"
+                                    title="{{ 'Activo' if modulo.activo else 'Inactivo' }}">
+                                    {{ 'check_circle' if modulo.activo else 'cancel' }}
+                                </span>
+                                <span class="visually-hidden">
+                                    {{ 'Activo' if modulo.activo else 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-center">
+                                <button type="button" class="btn btn-sm btn-warning btn-editar-modulo"
+                                    data-bs-toggle="modal" data-bs-target="#editarModuloModal"
+                                    data-modulo-url="{{ url_for('configuracion.modulos.edit_modulo', modulo_id=encode_id(modulo.id_modulo), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+                                    data-modulo-nombre="{{ modulo.nombre }}"
+                                    data-modulo-descripcion="{{ modulo.descripcion or '' }}"
+                                    data-modulo-icono="{{ modulo.icono or '' }}"
+                                    data-modulo-endpoint="{{ modulo.endpoint }}"
+                                    data-modulo-activo="{{ 'true' if modulo.activo else 'false' }}"
+                                    data-modulo-acciones='{{ acciones_por_modulo[modulo.id_modulo]|tojson }}'
+                                    aria-label="Editar {{ modulo.nombre }}">
+                                    <span class="material-symbols-rounded">edit</span>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="tabla-empty">
+                                <i class="fas fa-{{ 'magnifying-glass' if search_query else 'apps' }}"></i>
+                                <strong>
+                                    {{ 'No encontramos módulos con esa búsqueda' if search_query else 'No hay módulos registrados' }}
+                                </strong>
+                                <span>
+                                    {{ 'Prueba con otro nombre, descripción o endpoint.' if search_query else 'Usa “Sincronizar módulos” para detectar los Blueprints registrados.' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include 'partials/pagination.html' %}
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block page_modals %}
+    {% include 'modulos/modulos_modal.html' %}
+{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('configuracion.static', filename='modulos/modulos.js') }}"></script>
+{% endblock %}

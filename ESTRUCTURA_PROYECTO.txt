@@ -1,0 +1,230 @@
+ESTRUCTURA PROPUESTA DEL PROYECTO SGD_RELACIONAL
+================================================
+
+Objetivo
+--------
+Mantener fuera de app/modules solamente los modelos principales (tablas
+padre o tablas centrales). Cada modulo debe contener sus rutas, formularios,
+servicios, repositorios y las tablas complementarias que dependan de su
+tabla principal. La validacion de formularios HTML se define en forms.py.
+
+Regla general
+-------------
+1. Una tabla principal se define una sola vez en app/models/.
+2. Una tabla hija o de relacion se define dentro del modulo de su dominio.
+3. Un modulo puede importar modelos principales desde app.models, pero no
+   debe duplicar su definicion.
+4. forms.py contiene formularios de entrada y sus validaciones.
+5. routes.py solo expone endpoints y coordina servicios.
+6. services.py contiene reglas de negocio.
+7. repositories.py contiene consultas y persistencia.
+8. __init__.py crea el blueprint y registra las rutas del modulo.
+
+ARQUITECTURA GENERAL
+====================
+
+sgd_relacional/
+|-- config.py
+|-- run.py
+|-- wsgi.py
+|-- requirements.txt
+|-- README.md
+|-- ESTRUCTURA_PROYECTO.txt
+|
+|-- app/
+|   |-- __init__.py                 # Fabrica de Flask y registro de blueprints
+|   |-- extensions.py               # db, login_manager y extensiones
+|   |
+|   |-- core/                       # Codigo transversal, sin dominio de tablas
+|   |   |-- constants.py
+|   |   |-- decorators.py
+|   |   |-- exceptions.py
+|   |   |-- permissions.py
+|   |   |-- responses.py
+|   |
+|   |-- infrastructure/             # Implementaciones tecnicas
+|   |   |-- database.py
+|   |   |-- cache.py
+|   |   |-- email.py
+|   |   |-- logging.py
+|   |   |-- storage.py
+|   |
+|   |-- models/                     # SOLO TABLAS PRINCIPALES / PADRE
+|   |   |-- users.py                 # IamUsuarios / iam_usuarios
+|   |   |-- rol.py                   # Rol / iam_roles, si se conserva como padre
+|   |   |-- ...                      # Otras tablas centrales del negocio
+|   |
+|   |-- modules/                    # Dominios funcionales
+|       |-- auth/
+|       |   |-- __init__.py
+|       |   |-- forms.py              # LoginForm, RecuperarClaveForm, etc.
+|       |   |-- routes.py
+|       |   |-- services.py
+|       |   |-- repositories.py
+|       |   |-- models.py             # Solo sesiones, tokens o intentos de login
+|       |
+|       |-- users/
+|       |   |-- __init__.py
+|       |   |-- routes.py
+|       |   |-- services.py
+|       |   |-- repositories.py
+|       |   |-- forms.py              # Si el modulo necesita formularios propios
+|       |   |-- models.py             # Perfiles/datos hijos de IamUsuarios
+|       |
+|       |-- roles/
+|       |   |-- __init__.py
+|       |   |-- routes.py
+|       |   |-- services.py
+|       |   |-- repositories.py
+|       |   |-- forms.py
+|       |   |-- models.py             # UsuarioRole, RolPermiso y otras tablas hijas
+|       |
+|       |-- organization/
+|       |   |-- __init__.py
+|       |   |-- routes.py
+|       |   |-- services.py
+|       |   |-- repositories.py
+|       |   |-- forms.py
+|       |   |-- models.py             # Unidades, cargos y relaciones organizacionales
+|       |
+|       |-- periods/
+|       |   |-- __init__.py
+|       |   |-- forms.py              # PeriodoForm
+|       |   |-- routes.py
+|       |   |-- services.py
+|       |   |-- repositories.py
+|       |   |-- models.py             # Periodo y detalles que dependan de el
+|       |   |-- templates/
+|       |   |-- static/
+|       |
+|       |-- evaluations/
+|       |   |-- __init__.py
+|       |   |-- routes.py
+|       |   |-- services.py
+|       |   |-- repositories.py
+|       |   |-- forms.py
+|       |   |-- models.py             # Evaluaciones y sus detalles
+|       |
+|       |-- results/
+|       |   |-- __init__.py
+|       |   |-- routes.py
+|       |   |-- services.py
+|       |   |-- repositories.py
+|       |   |-- forms.py
+|       |   |-- models.py             # Resultados y detalles de resultados
+|       |
+|       |-- reports/
+|       |   |-- __init__.py
+|       |   |-- routes.py
+|       |   |-- services.py
+|       |   |-- repositories.py
+|       |   |-- forms.py
+|       |
+|       |-- notifications/
+|       |   |-- __init__.py
+|       |   |-- routes.py
+|       |   |-- services.py
+|       |   |-- repositories.py
+|       |   |-- forms.py
+|       |   |-- models.py             # Notificaciones del dominio
+|       |
+|       |-- audit/
+|       |   |-- __init__.py
+|       |   |-- routes.py
+|       |   |-- services.py
+|       |   |-- repositories.py
+|       |   |-- models.py             # Registro de auditoria y sus detalles
+|       |
+|       |-- chatbot/
+|       |       |-- __init__.py
+|       |       |-- routes.py
+|       |       |-- services.py
+|       |       |-- repositories.py
+|       |       |-- forms.py
+|       |       |-- models.py         # Ayudas y contenido del chatbot
+|       |       |-- templates/
+|       |
+|       |-- dashboard/
+|           |-- __init__.py
+|           |-- routes.py
+|           |-- services.py
+|           |-- repositories.py
+|           |-- forms.py
+|           |-- models.py             # Solo si tiene tablas propias; si no, quitarlo
+|
+|-- templates/                       # Plantillas globales y de autenticacion
+|-- static/                          # Recursos globales
+|-- tests/
+
+MODELOS PRINCIPALES Y TABLAS HIJAS
+==================================
+
+app/models/users.py
+  Tabla padre: iam_usuarios (IamUsuarios).
+  Los datos adicionales del usuario, perfiles, asignaciones y relaciones
+  especificas deben quedar en modules/users/models.py.
+
+app/models/rol.py
+  Tabla padre: iam_roles (Rol).
+  UsuarioRole, RolPermiso y tablas puente de permisos deben quedar en
+  modules/roles/models.py.
+
+modules/auth/models.py
+  No debe redefinir Usuario ni IamUsuarios. Solo debe contener tablas que
+  existan exclusivamente para autenticacion: sesiones, refresh tokens,
+  tokens de recuperacion o historial de intentos.
+
+modules/periods/models.py
+  Actualmente contiene SgdPeriodoEvaluaciones. Se puede conservar dentro de
+  periods si el periodo es un agregado propio del modulo. Si se considera
+  una tabla padre utilizada por muchos dominios, moverla a app/models/.
+
+modules/evaluations/models.py
+  Debe contener tablas dependientes de un periodo, usuario o evaluacion:
+  detalles, criterios, respuestas o asignaciones.
+
+modules/results/models.py
+  Debe contener detalles y relaciones que dependan de una evaluacion o de
+  sus resultados. No repetir modelos principales de users, roles o periods.
+
+modules/organization/models.py
+  Debe contener relaciones o tablas hijas de la estructura organizacional.
+  Las tablas maestras que sean compartidas por muchos modulos pueden pasar
+  a app/models/.
+
+IMPORTANTE SOBRE EL ESTADO ACTUAL
+=================================
+
+- auth/models.py actualmente indica que Usuario vive en users, pero el
+  modelo real visible esta en app/models/users.py. Debe existir una sola
+  fuente de verdad; usar app.models.users y actualizar imports antiguos.
+- app/modules/users/routes.py referencia app.models.model y modelos que no
+  aparecen en la estructura actual. Esa referencia debe corregirse o esos
+  modelos deben ubicarse en el modulo correspondiente.
+- No crear modelos vacios solo por uniformidad. Si un modulo no tiene tablas
+  propias, se puede omitir models.py.
+- Evitar __pycache__, venv, archivos compilados y uploads dentro del
+  documento de arquitectura.
+
+EJEMPLO DEL MODULO auth
+=======================
+
+app/modules/auth/__init__.py
+  Crea el Blueprint `auth` e importa routes para registrar endpoints.
+
+app/modules/auth/forms.py
+  LoginForm, RecuperarClaveForm y RestablecerClaveForm.
+
+app/modules/auth/routes.py
+  Endpoints de login, logout, recuperacion y restablecimiento de clave.
+
+app/modules/auth/services.py
+  Validacion de credenciales, generacion de tokens y reglas de seguridad.
+
+app/modules/auth/repositories.py
+  Consultas de usuarios y persistencia de informacion de autenticacion.
+
+app/modules/auth/models.py
+  Solo modelos complementarios de autenticacion. Importar IamUsuarios desde
+  app.models.users cuando sea necesario; no volver a declararlo aqui.
+

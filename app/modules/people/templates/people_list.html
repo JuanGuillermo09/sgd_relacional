@@ -1,0 +1,168 @@
+{% extends 'layout/loyout_base.html' %}
+{% block title %}SGD | Personas{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('people.static', filename='people.css') }}">
+{% endblock %}
+
+{% block body %}
+<main>
+    <div class="cabecera periodos-cabecera">
+        <div>
+            <span class="periodos-eyebrow">Gestión de talento humano</span>
+            <h1 class="text-truncate">Personas</h1>
+            <p class="periodos-description">Consulta y administra los registros de personas.</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">Personas</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="contenedor">
+        <div class="card periodos-card">
+            <div class="card-header periodos-toolbar">
+                <div class="periodos-title">
+                    <span class="material-symbols-rounded periodos-icon">group</span>
+                    <div>
+                        <h2>Listado de personas</h2>
+                        <small>{{ pagination.items|length }} de {{ pagination.total }} registros</small>
+                    </div>
+                </div>
+                <div class="periodos-actions">
+                    <form class="periodos-search" method="get"
+                        action="{{ url_for('people.list_people') }}" data-table-search>
+                        <button class="table-search-button" type="submit" aria-label="Buscar personas">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                        <input name="q" type="search" value="{{ search_query }}"
+                            placeholder="Buscar persona..." autocomplete="off" aria-label="Buscar personas">
+                    </form>
+                    <button type="button" class="btn btn-periodo" data-bs-toggle="modal"
+                        data-bs-target="#crearPersonaModal">
+                        <i class="fas fa-plus"></i> Nueva persona
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body table-wrapper">
+                <table class="table tabla-app align-middle people-table">
+                    <thead>
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Nombre completo</th>
+                            <th>Fecha de nacimiento</th>
+                            <th>Ciudad de nacimiento</th>
+                            <th>Género</th>
+                            <th>Grupo sanguíneo</th>
+                            <th>Estado civil</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for persona in personas %}
+                        <tr>
+                            <td class="align-middle">{{ pagination.first + loop.index0 }}</td>
+                            <td class="align-middle">{{ persona.nombre }}</td>
+                            <td class="align-middle text-center">
+                                {{ persona.f_nacimiento.strftime('%d/%m/%Y') if persona.f_nacimiento else '—' }}
+                            </td>
+                            <td class="align-middle">
+                                {% if persona.ciudad_nacimiento %}
+                                    {{ persona.ciudad_nacimiento.nombre }}
+                                    ({{ persona.ciudad_nacimiento.departamento.nombre }})
+                                {% else %}—{% endif %}
+                            </td>
+                            <td class="align-middle">{{ persona.genero_rel.nombre if persona.genero_rel else '—' }}</td>
+                            <td class="align-middle">{{ persona.gs_rh_rel.nombre if persona.gs_rh_rel else '—' }}</td>
+                            <td class="align-middle">{{ persona.estado_civil_rel.nombre if persona.estado_civil_rel else '—' }}</td>
+                            <td class="align-middle text-center">
+                                <span class="material-symbols-rounded"
+                                    style="color: {{ '#16a34a' if persona.activo else '#dc2626' }};"
+                                    title="{{ 'Activa' if persona.activo else 'Inactiva' }}">
+                                    {{ 'check_circle' if persona.activo else 'cancel' }}
+                                </span>
+                                <span class="visually-hidden">{{ 'Activa' if persona.activo else 'Inactiva' }}</span>
+                            </td>
+                            <td class="align-middle text-center">
+                                <div class="d-inline-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-warning btn-editar-persona"
+                                        data-bs-toggle="modal" data-bs-target="#editarPersonaModal"
+                                        data-persona-url="{{ url_for('people.edit_person', persona_id=encode_id(persona.id_persona), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+                                        data-persona-p-nombre="{{ persona.p_nombre }}"
+                                        data-persona-s-nombre="{{ persona.s_nombre or '' }}"
+                                        data-persona-p-apellido="{{ persona.p_apellido }}"
+                                        data-persona-s-apellido="{{ persona.s_apellido or '' }}"
+                                        data-persona-nacimiento="{{ persona.f_nacimiento.isoformat() if persona.f_nacimiento else '' }}"
+                                        data-persona-ciudad="{{ persona.l_nacimiento or '' }}"
+                                        data-persona-genero="{{ persona.genero or '' }}"
+                                        data-persona-gs-rh="{{ persona.gs_rh or '' }}"
+                                        data-persona-estado-civil="{{ persona.estado_civil or '' }}"
+                                        data-persona-activa="{{ 'true' if persona.activo else 'false' }}"
+                                        aria-label="Editar {{ persona.nombre }}">
+                                        <span class="material-symbols-rounded">edit</span>
+                                    </button>
+                                    <form method="post"
+                                        action="{{ url_for('people.change_person_status', persona_id=persona.id_persona, page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+                                        data-confirm-status="{{ '¿Desactivar' if persona.activo else '¿Reactivar' }} a {{ persona.nombre }}?">
+                                        {{ form.csrf_token }}
+                                        <input type="hidden" name="activo"
+                                            value="{{ 'false' if persona.activo else 'true' }}">
+                                        <button type="submit" class="btn btn-sm {{ 'btn-outline-danger' if persona.activo else 'btn-outline-success' }}"
+                                            aria-label="{{ 'Desactivar' if persona.activo else 'Reactivar' }} {{ persona.nombre }}">
+                                            <span class="material-symbols-rounded">
+                                                {{ 'person_off' if persona.activo else 'person_check' }}
+                                            </span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="tabla-empty">
+                                <i class="fas fa-magnifying-glass"></i>
+                                <strong>
+                                    {{ 'No encontramos personas con esa búsqueda' if search_query else 'No hay personas registradas' }}
+                                </strong>
+                                <span>
+                                    {{ 'Prueba con otro nombre, ciudad o estado.' if search_query else 'Agrega una persona para comenzar.' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include 'partials/pagination.html' %}
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block page_modals %}
+{% include 'people_modal.html' %}
+{% endblock %}
+
+{% block js %}
+{% if abrir_modal_creacion %}
+<div data-people-open-create hidden></div>
+{% endif %}
+{% if abrir_modal_edicion %}
+<div id="peopleEditState" hidden
+    data-edit-url="{{ url_for('people.edit_person', persona_id=encode_id(persona_id), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+    data-p-nombre="{{ edit_form.p_nombre.data or '' }}"
+    data-s-nombre="{{ edit_form.s_nombre.data or '' }}"
+    data-p-apellido="{{ edit_form.p_apellido.data or '' }}"
+    data-s-apellido="{{ edit_form.s_apellido.data or '' }}"
+    data-nacimiento="{{ edit_form.f_nacimiento.data.isoformat() if edit_form.f_nacimiento.data else '' }}"
+    data-ciudad="{{ edit_form.l_nacimiento.data or '' }}"
+    data-genero="{{ edit_form.genero.data or '' }}"
+    data-gs-rh="{{ edit_form.gs_rh.data or '' }}"
+    data-estado-civil="{{ edit_form.estado_civil.data or '' }}"
+    data-activa="{{ 'true' if edit_form.activo.data else 'false' }}"></div>
+{% endif %}
+<script src="{{ url_for('people.static', filename='people.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends 'layout/loyout_base.html' %}
+{% block title %}SGD | Usuarios{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('configuracion.static', filename='rol/roles.css') }}">
+{% endblock %}
+
+{% block body %}
+<main id="usuariosPage" data-open-create-modal="{{ 'true' if abrir_modal_creacion else 'false' }}"
+    data-open-edit-modal="{{ 'true' if abrir_modal_edicion else 'false' }}">
+    {# El script usa estas banderas para abrir modales después de validar el POST. #}
+    <div class="cabecera periodos-cabecera">
+        <div>
+            <span class="periodos-eyebrow">Configuración</span>
+            <h1 class="text-truncate">Usuarios</h1>
+            <p class="periodos-description">Consulta y administra los Usuarios disponibles en el sistema.</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">Usuarios</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="contenedor">
+        <div class="card periodos-card">
+            <div class="card-header periodos-toolbar">
+                <div class="periodos-title">
+                    <span class="material-symbols-rounded periodos-icon">manage_accounts</span>
+                    <div>
+                        <h2>Listado de Usuarios</h2>
+                        <small id="usuariosResultado">
+                            {{ pagination.items|length }} de {{ pagination.total }} registros
+                        </small>
+                    </div>
+                </div>
+                <div class="periodos-actions">
+                    <form class="periodos-search" method="get" action="{{ url_for('configuracion.usuarios.list_usuarios') }}"
+                        data-table-search>
+                        <button class="table-search-button" type="submit" aria-label="Buscar Usuarios">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                        <input id="buscarUsuario" name="q" type="search" value="{{ search_query }}"
+                            placeholder="Buscar usuario..." autocomplete="off" aria-label="Buscar Usuarios">
+                    </form>
+                    <button type="button" class="btn btn-periodo" data-bs-toggle="modal"
+                        data-bs-target="#crearUsuarioModal">
+                        <i class="fas fa-plus"></i> Nuevo usuario
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body table-wrapper">
+                <table id="usuariosTable" class="table tabla-app align-middle">
+                    <thead>
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Usuario</th>
+                            <th>Correo</th>
+                            <th>Roles asignados</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                        <tr data-usuario-row>
+                            {% set active_role_assignments = usuario.usuario_roles|selectattr('activo')|list %}
+                            {# Se muestran los metadatos de usuario con el estado activo. #}
+                            <td class="align-middle">{{ pagination.first + loop.index0 }}</td>
+                            <td class="tabla-user-cell">
+                                <img src="{{ url_for('static', filename='uploads/' ~ (usuario.imagen or 'avatar/avatar.png')) }}"
+                                    alt="Imagen de {{ usuario.nombre }}" class="tabla-user-avatar">
+                                <div>
+                                    <strong>{{ usuario.nombre }}</strong>
+                                    <div class="small text-muted">{{ usuario.usuario }}</div>
+                                </div>
+                            </td>
+                            <td>{{ usuario.correo or '—' }}</td>
+                            <td>
+                                {% for asignacion in active_role_assignments %}
+                                <span class="badge text-bg-primary">
+                                    {{ asignacion.rol.nombre }}{{ ' (inactivo)' if not asignacion.rol.activo else '' }}
+                                </span>
+                                {% else %}
+                                <span class="text-muted">Sin roles asignados</span>
+                                {% endfor %}
+                            </td>
+                            <td class="align-middle text-center">
+                                <span class="material-symbols-rounded"
+                                    style="color: {{ '#16a34a' if usuario.activo else '#dc2626' }};"
+                                    title="{{ 'Activo' if usuario.activo else 'Inactivo' }}">
+                                    {{ 'check_circle' if usuario.activo else 'cancel' }}
+                                </span>
+                                <span class="visually-hidden">
+                                    {{ 'Activo' if usuario.activo else 'Inactivo' }}
+                                </span>
+                            </td>
+                            <td class="align-middle text-center">
+                                {# Los datos del botón son la fuente del formulario de edición. #}
+                                <button type="button" class="btn btn-sm btn-warning btn-editar-usuario"
+                                    data-bs-toggle="modal" data-bs-target="#editarUsuarioModal"
+                                    data-usuario-url="{{ url_for('configuracion.usuarios.edit_usuario', usuario_id=encode_id(usuario.id_usuario), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
+                                    data-usuario-id="{{ encode_id(usuario.id_usuario) }}"
+                                    data-usuario-imagen-url="{{ url_for('static', filename='uploads/' ~ (usuario.imagen or 'avatar/avatar.png')) }}"
+                                    data-usuario-usuario="{{ usuario.usuario }}"
+                                    data-usuario-nombre="{{ usuario.nombre }}"
+                                    data-usuario-correo="{{ usuario.correo or '' }}"
+                                    data-usuario-activo="{{ 'true' if usuario.activo else 'false' }}"
+                                    data-usuario-persona-id="{{ usuario.id_persona or '' }}"
+                                    data-usuario-persona-name="{{ usuario.persona.nombre if usuario.persona else '' }}"
+                                    data-usuario-persona-active="{{ 'true' if usuario.persona and usuario.persona.activo else 'false' }}"
+                                    data-usuario-roles='{{ active_role_assignments|map(attribute="id_rol")|list|tojson }}'
+                                    aria-label="Editar {{ usuario.nombre }}">
+                                    <span class="material-symbols-rounded">edit</span>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="tabla-empty">
+                                <i class="fas fa-{{ 'magnifying-glass' if search_query else 'earth-americas' }}"></i>
+                                <strong>
+                                    {{ 'No encontramos Usuarios con esa búsqueda' if search_query else 'No hay Usuarios
+                                    registrados' }}
+                                </strong>
+                                <span>
+                                    {{ 'Prueba con otro nombre, código o estado.' if search_query else 'Agrega un país
+                                    para comenzar.' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include 'partials/pagination.html' %}
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block page_modals %}
+{# Los formularios viven en una plantilla parcial para mantener limpio el listado. #}
+{% include 'usuarios/usuarios_modal.html' %}
+{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('configuracion.static', filename='rol/role_choices.js') }}"></script>
+<script src="{{ url_for('configuracion.static', filename='usuarios/usuarios.js') }}"></script>
+{% endblock %}

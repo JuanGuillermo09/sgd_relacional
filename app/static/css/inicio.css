@@ -1,0 +1,256 @@
+/* Paleta y color de texto compartidos por la portada. */
+:root {
+    --sgd-purple: #8b5cf6;
+    --sgd-pink: #ec4899;
+    --sgd-text: #f8fafc;
+    --sgd-muted: rgba(248, 250, 252, .72);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* El fondo y la composición usan el alto disponible del navegador. */
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    overflow-x: hidden;
+    color: var(--sgd-text);
+    font-family: "Inter", sans-serif;
+
+    background:
+        linear-gradient(350deg,
+            rgba(15, 23, 42, .72),
+            rgba(104, 45, 145, .48),
+            rgba(190, 48, 125, .38)
+        ),
+        url("/static/img/fondo2.png") center / cover fixed;
+}
+
+/* Mantiene legible el contenido claro sobre la imagen de fondo. */
+.hero-title,
+.hero-description,
+.tag,
+nav,
+footer {
+    text-shadow: 0 2px 12px rgba(5, 3, 15, .75);
+}
+
+/* Capas decorativas del fondo y contenedor principal de la portada. */
+.main-container {
+    position: relative;
+    display: flex;
+    min-height: 100vh;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.main-container::before {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: linear-gradient(90deg, rgba(15, 23, 42, .2), rgba(15, 23, 42, .6));
+    content: "";
+}
+
+.main-container::after {
+    position: absolute;
+    right: -12rem;
+    bottom: -14rem;
+    z-index: -1;
+    width: 34rem;
+    height: 34rem;
+    border-radius: 50%;
+    background: rgba(236, 72, 153, .22);
+    filter: blur(70px);
+    content: "";
+}
+
+.glow {
+    position: absolute;
+    z-index: -1;
+    width: 22rem;
+    height: 22rem;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: .32;
+    pointer-events: none;
+}
+
+.glow-purple {
+    top: -10rem;
+    right: 8%;
+    background: var(--sgd-purple);
+}
+
+.glow-pink {
+    bottom: -12rem;
+    left: -8rem;
+    background: var(--sgd-pink);
+}
+
+/* Marca y texto de navegación/pie. */
+.brand {
+    color: var(--sgd-text);
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+}
+
+.brand span {
+    color: #f0abfc;
+}
+
+nav small,
+footer small {
+    letter-spacing: .08em;
+}
+
+/* Bloque principal: etiqueta, título y descripción. */
+.hero {
+    max-width: 780px;
+    animation: entrance .7s ease both;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .6rem .95rem;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 999px;
+    color: #f5d0fe;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    background: rgba(255, 255, 255, .08);
+    backdrop-filter: blur(12px);
+}
+
+.tag span {
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: #f0abfc;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter:
+        drop-shadow(0 1px 0 rgba(255, 255, 255, .8))
+        drop-shadow(0 3px 0 rgba(168, 85, 247, .38))
+        drop-shadow(0 7px 8px rgba(236, 72, 153, .22));
+}
+
+.hero-title {
+    max-width: 850px;
+    margin: 0;
+    color: var(--sgd-text);
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -.065em;
+}
+
+.hero-title span {
+    display: inline-block;
+    font-size: 1.08em;
+    background: linear-gradient(110deg, #a855f7, #ec4899);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: .6px rgba(255, 255, 255, .68);
+    text-shadow: none;
+    filter:
+        drop-shadow(0 0 10px rgba(255, 255, 255, .65))
+        drop-shadow(0 0 18px rgba(168, 85, 247, .72))
+        drop-shadow(0 3px 0 rgba(255, 255, 255, .6))
+        drop-shadow(0 6px 0 rgba(168, 85, 247, .45))
+        drop-shadow(0 10px 18px rgba(236, 72, 153, .35));
+}
+
+.hero-description {
+    max-width: 650px;
+    margin: 0;
+    color: var(--sgd-muted);
+    font-size: clamp(1rem, 1.8vw, 1.18rem);
+    line-height: 1.8;
+}
+
+/* Acción principal para entrar al sistema. */
+.btn-sgd {
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    border-radius: .8rem;
+    padding: .9rem 1.45rem;
+    color: #fff;
+    font-weight: 700;
+    background: linear-gradient(110deg, var(--sgd-purple), var(--sgd-pink));
+    box-shadow: 0 .8rem 2rem rgba(139, 92, 246, .28);
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+.btn-sgd:hover,
+.btn-sgd:focus-visible {
+    color: #fff;
+    filter: brightness(1.08);
+    transform: translateY(-3px);
+    box-shadow: 0 1rem 2.4rem rgba(236, 72, 153, .32);
+}
+
+.btn-sgd:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, .7);
+    outline-offset: 3px;
+}
+
+footer {
+    color: var(--sgd-muted);
+}
+
+/* Entrada sutil del contenido al cargar la portada. */
+@keyframes entrance {
+    from {
+        opacity: 0;
+        transform: translateY(1.2rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Ajustes de composición para teléfonos. */
+@media (max-width: 576px) {
+
+    nav,
+    footer {
+        padding-right: 1.25rem !important;
+        padding-left: 1.25rem !important;
+    }
+
+    .hero-title {
+        font-size: clamp(2.6rem, 14vw, 4.2rem);
+    }
+
+    .hero-description {
+        line-height: 1.65;
+    }
+}
+
+/* Reduce animaciones y transiciones según la preferencia del usuario. */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
