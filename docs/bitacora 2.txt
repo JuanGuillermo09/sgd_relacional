@@ -215,5 +215,40 @@ PENDIENTE DE VALIDACIÓN
 - Revisar la referencia de la clave foránea entre Cargos y Nivel de contribución: el modelo de Cargos apunta a `hcm_nivel_contribucion`, mientras el modelo de Nivel de contribución declara la tabla `cfg_nivel_contribucion`. Confirmar el nombre correcto en el esquema antes de validar esa relación.
 
 ============================================================
-FECHA: Miercoles, 10 de diciembre de 2026
+FECHA: Jueves, 10 de diciembre de 2026
 ============================================================
+
+AVANCES DEL DÍA
+- Se completó el cambio de estructura del proyecto: la parte de Configuración fue migrada desde `templates` hacia el módulo correspondiente, mejorando la organización y manteniendo cada funcionalidad dentro de su módulo.
+- Se revisó y definió la estructura visual de los módulos para mantener una organización clara dentro del proyecto.
+- Se ajustó la lógica de las variables globales ubicadas en `app/core/constants.py`, centralizando allí los valores compartidos por la aplicación.
+- Se mejoraron los módulos para utilizar correctamente la constante relacionada con el número de registros que se muestran por página en los listados paginados.
+- Se registró en la bitácora el tiempo de trabajo previsto durante el período en el que el personal de la empresa estará en vacaciones y los aprendices continuarán laborando.
+
+OBSERVACIONES
+- La migración de Configuración quedó funcional; sus rutas, servicios, plantillas y archivos estáticos se encuentran organizados dentro del módulo correspondiente.
+
+============================================================
+FECHA: Viernes, 11 de diciembre de 2026
+============================================================
+
+AVANCES DEL DÍA
+- Se agregó una comprobación de conexión a PostgreSQL durante la creación de la aplicación, mostrando la base de datos conectada y registrando los errores de conexión.
+- Se actualizó el usuario utilizado por el script de creación o cambio de contraseña para trabajar con la cuenta `soporte.sgd`.
+- Se mejoró el listado de Países para mostrar la bandera mediante sus clases visuales.
+- Se incorporó la librería Flag Icons al layout principal para permitir la visualización de las banderas.
+- Se modificó el formulario del módulo de Países para establecer como obligatorios los campos Nombre, ISO 2, Código y Código telefónico, tanto en la validación del servidor como en el formulario visual.
+- Se eliminó la captura manual de la bandera en el formulario y se ajustó el listado para obtenerla directamente desde el código ISO 2, evitando depender del campo de bandera almacenado en la base de datos.
+- Se modificaron los formularios de Departamentos y Ciudades para que sus campos de nombre, relación geográfica y código sean obligatorios en la validación del servidor.
+- Se actualizaron los modales de creación y edición de Departamentos y Ciudades para reflejar visualmente la obligatoriedad de todos sus campos de información.
+- Se ajustó el formulario de Categorías para exigir Nombre y Código mediante WTForms y mediante el atributo `required` en los modales de creación y edición.
+- Se ajustó el formulario de Lista de Valores para exigir Nombre, Código, Categoría y Orden, aplicando la validación del formulario y el atributo `required` en la interfaz.
+- Se creó un comportamiento común para los formularios modales que limpia sus campos al cerrarse mediante la X o el botón Cancelar.
+- Se agregaron opciones iniciales de “Selecciona una opción” a los selectores de relaciones y se configuró la validación para impedir guardar mientras permanezcan seleccionadas.
+
+VERIFICACIÓN
+- Se revisaron los cambios realizados en la inicialización de la aplicación, el script de usuarios, la plantilla de Países y el layout principal.
+- Pylance confirmó que no hay errores en los formularios, rutas, servicios ni repositorios modificados del módulo de Países.
+- Pylance confirmó que no hay errores en los formularios modificados de Departamentos y Ciudades.
+- Pylance confirmó que no hay errores en los formularios modificados de Categorías y Lista de Valores.
+- Pylance confirmó que no hay errores en los formularios, rutas y script común de limpieza de modales modificados.

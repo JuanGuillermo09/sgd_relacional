@@ -15,7 +15,7 @@ class CategoriasForm(FlaskForm):
     codigo = StringField(
         'Código',
         validators=[
-            Optional(),
+            DataRequired(message="Este campo es obligatorio."),
             Length(max=30, message="El código no puede superar los 30 caracteres."),
         ]
     )

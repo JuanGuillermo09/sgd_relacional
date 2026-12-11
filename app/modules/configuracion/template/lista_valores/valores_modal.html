@@ -29,7 +29,7 @@
                         </div>
                         <div class="col-md-4 mb-3">
                             {{ form.codigo.label(class="form-label") }}
-                            {{ form.codigo(class="form-control", maxlength="30") }}
+                            {{ form.codigo(class="form-control", maxlength="30", required=true) }}
                             {% for error in form.codigo.errors %}
                             <div class="text-danger small">{{ error }}</div>
                             {% endfor %}
@@ -48,7 +48,7 @@
                         </div>
                         <div class="col-md-4 mb-3">
                             {{ form.orden.label(class="form-label") }}
-                            {{ form.orden(class="form-control", min="0") }}
+                            {{ form.orden(class="form-control", min="0", required=true) }}
                             {% for error in form.orden.errors %}
                             <div class="text-danger small">{{ error }}</div>
                             {% endfor %}
@@ -112,7 +112,7 @@
                         <div class="col-md-4 mb-3">
                             <label class="form-label" for="editarListaValoresCodigo">Código</label>
                             <input id="editarListaValoresCodigo" name="codigo" class="form-control"
-                                maxlength="30" value="{{ edit_form.codigo.data or '' }}">
+                                maxlength="30" value="{{ edit_form.codigo.data or '' }}" required>
                             {% for error in edit_form.codigo.errors %}
                             <div class="text-danger small">{{ error }}</div>
                             {% endfor %}
@@ -140,7 +140,7 @@
                         <div class="col-md-4 mb-3">
                             <label class="form-label" for="editarListaValoresOrden">Orden</label>
                             <input id="editarListaValoresOrden" name="orden" type="number" min="0"
-                                class="form-control" value="{{ edit_form.orden.data if edit_form.orden.data is not none else '' }}">
+                                class="form-control" value="{{ edit_form.orden.data if edit_form.orden.data is not none else '' }}" required>
                             {% for error in edit_form.orden.errors %}
                             <div class="text-danger small">{{ error }}</div>
                             {% endfor %}

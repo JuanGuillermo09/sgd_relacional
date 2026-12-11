@@ -3,7 +3,7 @@ from werkzeug.security import generate_password_hash
 import psycopg2
 from getpass import getpass
 
-usuario = "juan.cardenas"
+usuario = "soporte.sgd"
 
 # Solicitar nueva contraseña
 password = getpass("Ingresa la nueva contraseña: ")

@@ -28,7 +28,7 @@ def requiere_sesion():
 
 def _departamento_choices():
     """Construye las opciones del selector usando departamentos activos."""
-    return [
+    return [(0, "Selecciona una opción")] + [
         (departamento.id_departamento, departamento.nombre)
         for departamento in services.listar_departamentos()
     ]

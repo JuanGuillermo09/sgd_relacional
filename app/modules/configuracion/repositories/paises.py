@@ -22,7 +22,6 @@ def listar_paginado(requested_page, records_per_page, search_text=""):
             CfgPaises.iso3.ilike(pattern),
             CfgPaises.codigo.ilike(pattern),
             CfgPaises.codigo_telefonico.ilike(pattern),
-            CfgPaises.bandera.ilike(pattern),
         ]
         filters.extend(status_search_conditions(CfgPaises.activo, search_text))
         query = query.filter(or_(*filters))

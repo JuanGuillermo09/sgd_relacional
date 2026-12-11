@@ -29,7 +29,7 @@
                     <div class="row">
                         <div class="col-md-4 mb-3">
                             {{ form.iso2.label(class="form-label") }}
-                            {{ form.iso2(class="form-control", maxlength="2") }}
+                            {{ form.iso2(class="form-control", maxlength="2", required=true) }}
                             {% for error in form.iso2.errors %}
                             <div class="text-danger small">{{ error }}</div>
                             {% endfor %}
@@ -43,7 +43,7 @@
                         </div>
                         <div class="col-md-4 mb-3">
                             {{ form.codigo.label(class="form-label") }}
-                            {{ form.codigo(class="form-control", maxlength="3") }}
+                            {{ form.codigo(class="form-control", maxlength="3", required=true) }}
                             {% for error in form.codigo.errors %}
                             <div class="text-danger small">{{ error }}</div>
                             {% endfor %}
@@ -52,15 +52,8 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             {{ form.codigo_telefonico.label(class="form-label") }}
-                            {{ form.codigo_telefonico(class="form-control", maxlength="6") }}
+                            {{ form.codigo_telefonico(class="form-control", maxlength="6", required=true) }}
                             {% for error in form.codigo_telefonico.errors %}
-                            <div class="text-danger small">{{ error }}</div>
-                            {% endfor %}
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            {{ form.bandera.label(class="form-label") }}
-                            {{ form.bandera(class="form-control", maxlength="10") }}
-                            {% for error in form.bandera.errors %}
                             <div class="text-danger small">{{ error }}</div>
                             {% endfor %}
                         </div>
@@ -113,7 +106,7 @@
                         <div class="col-md-4 mb-3">
                             <label class="form-label" for="editarPaisIso2">ISO 2</label>
                             <input id="editarPaisIso2" name="iso2" class="form-control" maxlength="2"
-                                value="{{ edit_form.iso2.data or '' }}">
+                                value="{{ edit_form.iso2.data or '' }}" required>
                             {% for error in edit_form.iso2.errors %}
                             <div class="text-danger small">{{ error }}</div>
                             {% endfor %}
@@ -129,7 +122,7 @@
                         <div class="col-md-4 mb-3">
                             <label class="form-label" for="editarPaisCodigo">Código</label>
                             <input id="editarPaisCodigo" name="codigo" class="form-control" maxlength="3"
-                                value="{{ edit_form.codigo.data or '' }}">
+                                value="{{ edit_form.codigo.data or '' }}" required>
                             {% for error in edit_form.codigo.errors %}
                             <div class="text-danger small">{{ error }}</div>
                             {% endfor %}
@@ -140,16 +133,8 @@
                             <label class="form-label" for="editarPaisCodigoTelefonico">Código telefónico</label>
                             <input id="editarPaisCodigoTelefonico" name="codigo_telefonico"
                                 class="form-control" maxlength="6"
-                                value="{{ edit_form.codigo_telefonico.data or '' }}">
+                                value="{{ edit_form.codigo_telefonico.data or '' }}" required>
                             {% for error in edit_form.codigo_telefonico.errors %}
-                            <div class="text-danger small">{{ error }}</div>
-                            {% endfor %}
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label" for="editarPaisBandera">Bandera</label>
-                            <input id="editarPaisBandera" name="bandera" class="form-control" maxlength="10"
-                                value="{{ edit_form.bandera.data or '' }}">
-                            {% for error in edit_form.bandera.errors %}
                             <div class="text-danger small">{{ error }}</div>
                             {% endfor %}
                         </div>

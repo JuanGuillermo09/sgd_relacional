@@ -65,7 +65,6 @@ def crear_pais(
     iso3,
     codigo,
     codigo_telefonico,
-    bandera,
     activo,
     usuario_id,
 ):
@@ -81,7 +80,6 @@ def crear_pais(
         iso3=_opcional(iso3),
         codigo=_opcional(codigo),
         codigo_telefonico=_opcional(codigo_telefonico),
-        bandera=_opcional(bandera),
         activo=activo,
         created_user=usuario,
         updated_user=usuario,
@@ -99,7 +97,6 @@ def editar_pais(
     iso3,
     codigo,
     codigo_telefonico,
-    bandera,
     activo,
     usuario_id,
 ):
@@ -115,7 +112,6 @@ def editar_pais(
     pais.iso3 = _opcional(iso3)
     pais.codigo = _opcional(codigo)
     pais.codigo_telefonico = _opcional(codigo_telefonico)
-    pais.bandera = _opcional(bandera)
     pais.activo = activo
     pais.updated_user = uuid.UUID(str(usuario_id))
 

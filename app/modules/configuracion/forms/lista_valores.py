@@ -3,6 +3,13 @@ from wtforms import BooleanField, IntegerField, SelectField, StringField, TextAr
 from wtforms.validators import DataRequired, Length, NumberRange, Optional
 
 
+def _coerce_optional_int(value):
+    """Convierte la opción vacía del selector en None para que sea inválida."""
+    if value in ("", "0", 0, None):
+        return None
+    return int(value)
+
+
 class ListaValoresForm(FlaskForm):
     """Valida los datos del valor y su relación con una categoría existente."""
     nombre = StringField(
@@ -15,7 +22,7 @@ class ListaValoresForm(FlaskForm):
     id_categoria = SelectField(
         'Categoría',
         # Los choices se cargan en la ruta y sus valores son IDs enteros.
-        coerce=int,
+        coerce=_coerce_optional_int,
         validators=[
             DataRequired(message="Debes seleccionar una categoría.")
         ]
@@ -23,7 +30,7 @@ class ListaValoresForm(FlaskForm):
     codigo = StringField(
         'Código',
         validators=[
-            Optional(),
+            DataRequired(message="Este campo es obligatorio."),
             Length(max=30, message="El código no puede superar los 30 caracteres."),
         ]
     )
@@ -38,7 +45,7 @@ class ListaValoresForm(FlaskForm):
         'Orden',
         # El orden opcional solo admite cero o números positivos.
         validators=[
-            Optional(),
+            DataRequired(message="Este campo es obligatorio."),
             NumberRange(min=0, message="El orden debe ser cero o mayor."),
         ]
     )

@@ -71,8 +71,14 @@
                             <td class="align-middle text-center">{{ pais.iso2 or '—' }}</td>
                             <td class="align-middle text-center">{{ pais.iso3 or '—' }}</td>
                             <td class="align-middle text-center">{{ pais.codigo or '—' }}</td>
-                            <td class="align-middle text-center">{{ pais.codigo_telefonico or '—' }}</td>
-                            <td class="align-middle text-center">{{ pais.bandera or '—' }}</td>
+                            <td class="align-middle text-center">{{ pais.codigo_telefonico or '—' }}</td>                         
+                            <td class="align-middle text-center">
+                                {% if pais.iso2 %}
+                                <span class="fi fi-{{ pais.iso2|lower }}" aria-label="Bandera de {{ pais.nombre }}"></span>
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
                             <td class="align-middle text-center">
                                 <span class="material-symbols-rounded"
                                     style="color: {{ '#16a34a' if pais.activo else '#dc2626' }};"
@@ -94,7 +100,6 @@
                                     data-pais-iso3="{{ pais.iso3 or '' }}"
                                     data-pais-codigo="{{ pais.codigo or '' }}"
                                     data-pais-codigo-telefonico="{{ pais.codigo_telefonico or '' }}"
-                                    data-pais-bandera="{{ pais.bandera or '' }}"
                                     data-pais-activo="{{ 'true' if pais.activo else 'false' }}"
                                     aria-label="Editar {{ pais.nombre }}">
                                     <span class="material-symbols-rounded">edit</span>

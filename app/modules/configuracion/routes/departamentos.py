@@ -28,7 +28,7 @@ def requiere_sesion():
 
 def _pais_choices():
     """Convierte países activos en pares ID-etiqueta para el selector WTForms."""
-    return [
+    return [(0, "Selecciona una opción")] + [
         (pais.id_pais, pais.nombre)
         for pais in services.listar_paises()
     ]

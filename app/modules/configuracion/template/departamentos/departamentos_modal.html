@@ -38,7 +38,7 @@
                     </div>
                     <div class="mb-3">
                         {{ form.codigo.label(class="form-label") }}
-                        {{ form.codigo(class="form-control", maxlength="5") }}
+                        {{ form.codigo(class="form-control", maxlength="5", required=true) }}
                         {% for error in form.codigo.errors %}
                         <div class="text-danger small">{{ error }}</div>
                         {% endfor %}
@@ -110,7 +110,7 @@
                     <div class="mb-3">
                         <label class="form-label" for="editarDepartamentoCodigo">Código</label>
                         <input id="editarDepartamentoCodigo" name="codigo" class="form-control"
-                            maxlength="5" value="{{ edit_form.codigo.data or '' }}">
+                            maxlength="5" value="{{ edit_form.codigo.data or '' }}" required>
                         {% for error in edit_form.codigo.errors %}
                         <div class="text-danger small">{{ error }}</div>
                         {% endfor %}

@@ -17,6 +17,9 @@ def create_app(config_name="development"):
 
     app = Flask(__name__)
 
+
+    
+
     # ==========================================
     # 1. CONFIGURACIÓN
     # ==========================================
@@ -60,6 +63,31 @@ def create_app(config_name="development"):
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
+
+    
+    # ==========================================
+    # COMPROBAR CONEXIÓN A POSTGRESQL
+    # ==========================================
+
+    from sqlalchemy import text
+
+    with app.app_context():
+        try:
+            resultado = db.session.execute(
+                text("SELECT current_database()")
+            ).scalar()
+
+            print("\n====================================")
+            print(" CONEXIÓN A POSTGRESQL EXITOSA")
+            print(" Base de datos:", resultado)
+            print("====================================\n")
+
+        except Exception:
+            db.session.rollback()
+            app.logger.exception(
+                "ERROR AL CONECTAR CON POSTGRESQL"
+            )
+
 
     @app.before_request
     def enforce_session_timeout():

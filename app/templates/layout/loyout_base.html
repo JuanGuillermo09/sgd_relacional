@@ -30,6 +30,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='sweetalert2/sweetalert2.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/alerts.css') }}">
 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/css/flag-icons.min.css">
+
     {% block css %}{% endblock %}
 </head>
 
@@ -80,6 +82,7 @@
     <!-- JavaScript del layout -->
     <script src="{{ url_for('static', filename='loyout/loyout_base/loyout_base.js') }}"></script>
     <script src="{{ url_for('static', filename='js/table_search.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/modal_forms.js') }}"></script>
 
     <!-- SweetAlert2 local debe cargarse antes del manejador compartido. -->
     <script src="{{ url_for('static', filename='sweetalert2/sweetalert2.all.min.js') }}"></script>

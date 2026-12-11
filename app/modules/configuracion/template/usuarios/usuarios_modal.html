@@ -23,7 +23,7 @@
                     <div class="mb-3">
                         {{ form.asociar_persona.label(class="form-label") }}
                         {{ form.asociar_persona(id="crearUsuarioAsociarPersona",
-                        class="form-select") }}
+                        class="form-select", required=true) }}
                         {% for error in form.asociar_persona.errors %}
                         <div class="text-danger small">{{ error }}</div>
                         {% endfor %}

@@ -1,6 +1,13 @@
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, SelectField, StringField
-from wtforms.validators import DataRequired, Length, Optional
+from wtforms.validators import DataRequired, Length
+
+
+def _coerce_optional_int(value):
+    """Convierte la opción vacía del selector en None para que sea inválida."""
+    if value in ("", "0", 0, None):
+        return None
+    return int(value)
 
 
 class DepartamentosForm(FlaskForm):
@@ -15,7 +22,7 @@ class DepartamentosForm(FlaskForm):
     id_pais = SelectField(
         'País',
         # Los IDs numéricos de los países se convierten antes de llamar al servicio.
-        coerce=int,
+        coerce=_coerce_optional_int,
         validators=[
             DataRequired(message="Debes seleccionar un país.")
         ]
@@ -23,7 +30,7 @@ class DepartamentosForm(FlaskForm):
     codigo = StringField(
         'Código',
         validators=[
-            Optional(),
+            DataRequired(message="Este campo es obligatorio."),
             Length(max=5, message="El código no puede superar 5 caracteres."),
         ]
     )

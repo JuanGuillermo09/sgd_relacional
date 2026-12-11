@@ -27,7 +27,7 @@ def requiere_sesion():
 
 def categoria_choices():
     """Entrega ID y nombre de las categorías activas para el selector."""
-    return [
+    return [(0, "Selecciona una opción")] + [
         (categoria.id_categoria, categoria.nombre)
         for categoria in services.listar_categorias()
     ]

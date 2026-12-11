@@ -16,7 +16,7 @@ class PaisesForm(FlaskForm):
     iso2 = StringField(
         'ISO 2',
         validators=[
-            Optional(),
+            DataRequired(message="Este campo es obligatorio."),
             Length(max=2, message="El código ISO 2 no puede superar 2 caracteres."),
         ]
     )
@@ -30,22 +30,15 @@ class PaisesForm(FlaskForm):
     codigo = StringField(
         'Código',
         validators=[
-            Optional(),
+            DataRequired(message="Este campo es obligatorio."),
             Length(max=3, message="El código no puede superar 3 caracteres."),
         ]
     )
     codigo_telefonico = StringField(
         'Código telefónico',
         validators=[
-            Optional(),
+            DataRequired(message="Este campo es obligatorio."),
             Length(max=6, message="El código telefónico no puede superar 6 caracteres."),
-        ]
-    )
-    bandera = StringField(
-        'Bandera',
-        validators=[
-            Optional(),
-            Length(max=10, message="La bandera no puede superar 10 caracteres."),
         ]
     )
     activo = BooleanField('Activo', default=True)

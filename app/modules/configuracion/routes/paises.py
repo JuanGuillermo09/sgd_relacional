@@ -73,7 +73,6 @@ def create_pais():
                 form.iso3.data,
                 form.codigo.data,
                 form.codigo_telefonico.data,
-                form.bandera.data,
                 form.activo.data,
                 session["user_id"],
             )
@@ -110,7 +109,6 @@ def edit_pais(pais_id):
                 form.iso3.data,
                 form.codigo.data,
                 form.codigo_telefonico.data,
-                form.bandera.data,
                 form.activo.data,
                 session["user_id"],
             )

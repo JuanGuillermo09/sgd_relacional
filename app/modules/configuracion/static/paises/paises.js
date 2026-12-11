@@ -25,8 +25,6 @@
                 button.dataset.paisCodigo || "";
             document.getElementById("editarPaisCodigoTelefonico").value =
                 button.dataset.paisCodigoTelefonico || "";
-            document.getElementById("editarPaisBandera").value =
-                button.dataset.paisBandera || "";
             document.getElementById("editarPaisActivo").checked =
                 button.dataset.paisActivo === "true";
         });
