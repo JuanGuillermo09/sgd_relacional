@@ -23,6 +23,11 @@ from app.repositories import auth as repositories  # Importa el repositorio real
 from werkzeug.security import check_password_hash
 
 
+def _normalizar_usuario(usuario):
+    """Quita espacios accidentales del usuario antes de autenticarlo."""
+    return usuario.strip() if isinstance(usuario, str) else usuario
+
+
 # ---------------------------------------------------------------------
 # Excepciones propias (routes.py las captura y muestra el mensaje)
 # ---------------------------------------------------------------------
@@ -44,7 +49,7 @@ def _ahora():
 # ---------------------------------------------------------------------
 def autenticar(user, password):
     """Valida usuario, estado activo y clave. Devuelve el usuario o lanza CredencialesInvalidas."""
-    usuario = repositories.get_by_usuario(user)
+    usuario = repositories.get_by_usuario(_normalizar_usuario(user))
     if not usuario or not usuario.activo:
         raise CredencialesInvalidas()
     if not _verificar_clave(usuario.clave, password):

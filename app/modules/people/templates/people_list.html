@@ -97,6 +97,7 @@
                                         data-persona-s-apellido="{{ persona.s_apellido or '' }}"
                                         data-persona-nacimiento="{{ persona.f_nacimiento.isoformat() if persona.f_nacimiento else '' }}"
                                         data-persona-ciudad="{{ persona.l_nacimiento or '' }}"
+                                        data-persona-ciudad-nombre="{{ persona.ciudad_nacimiento.departamento.pais.nombre ~ ', ' ~ persona.ciudad_nacimiento.departamento.nombre ~ ', ' ~ persona.ciudad_nacimiento.nombre if persona.ciudad_nacimiento else '' }}"
                                         data-persona-genero="{{ persona.genero or '' }}"
                                         data-persona-gs-rh="{{ persona.gs_rh or '' }}"
                                         data-persona-estado-civil="{{ persona.estado_civil or '' }}"
@@ -151,6 +152,10 @@
 <div data-people-open-create hidden></div>
 {% endif %}
 {% if abrir_modal_edicion %}
+{% set ciudad_actual = namespace(texto='') %}
+{% for valor, texto in edit_form.l_nacimiento.choices %}
+{% if edit_form.l_nacimiento.data and valor|string == edit_form.l_nacimiento.data|string %}{% set ciudad_actual.texto = texto %}{% endif %}
+{% endfor %}
 <div id="peopleEditState" hidden
     data-edit-url="{{ url_for('people.edit_person', persona_id=encode_id(persona_id), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
     data-p-nombre="{{ edit_form.p_nombre.data or '' }}"
@@ -159,6 +164,7 @@
     data-s-apellido="{{ edit_form.s_apellido.data or '' }}"
     data-nacimiento="{{ edit_form.f_nacimiento.data.isoformat() if edit_form.f_nacimiento.data else '' }}"
     data-ciudad="{{ edit_form.l_nacimiento.data or '' }}"
+    data-ciudad-nombre="{{ ciudad_actual.texto }}"
     data-genero="{{ edit_form.genero.data or '' }}"
     data-gs-rh="{{ edit_form.gs_rh.data or '' }}"
     data-estado-civil="{{ edit_form.estado_civil.data or '' }}"

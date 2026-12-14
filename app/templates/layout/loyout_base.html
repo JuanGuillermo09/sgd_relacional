@@ -22,6 +22,9 @@
     <!-- CSS del layout -->
     <link rel="stylesheet" href="{{ url_for('static', filename='loyout/loyout_base/loyout_base.css') }}">
 
+    <!-- Selector con búsqueda para los desplegables de los formularios -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/select_picker.css') }}">
+
     <!-- Bootstrap -->
     <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css') }}">
@@ -42,9 +45,9 @@
     data-session-activity-url="{{ url_for('auth.session_activity') }}">
 
     <!-- Variables del usuario -->
-    {% set user_image = current_user.imagen if current_user.is_authenticated else 'avatar/avatar.png' %}
-    {% set user_name = current_user.nombre if current_user.is_authenticated else 'Invitado' %}
-    {% set user_login = current_user.usuario if current_user.is_authenticated else 'Invitado' %}
+    {% set user_image = perfil_usuario.imagen if perfil_usuario else 'avatar/avatar.png' %}
+    {% set user_name = (perfil_persona.nombre if perfil_persona else (perfil_usuario.nombre or perfil_usuario.usuario)) if perfil_usuario else 'Invitado' %}
+    {% set user_login = perfil_usuario.usuario if perfil_usuario else 'Invitado' %}
 
     <!-- Loader -->
     <div class="loader-page"></div>
@@ -72,6 +75,7 @@
     </main>
     <!-- Modales -->
     {% block page_modals %}{% endblock %}
+    {% include 'perfil/perfil_modal.html' %}
 
     <!-- Modales -->
 
@@ -83,6 +87,8 @@
     <script src="{{ url_for('static', filename='loyout/loyout_base/loyout_base.js') }}"></script>
     <script src="{{ url_for('static', filename='js/table_search.js') }}"></script>
     <script src="{{ url_for('static', filename='js/modal_forms.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ajax_select.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/perfil_modal.js') }}"></script>
 
     <!-- SweetAlert2 local debe cargarse antes del manejador compartido. -->
     <script src="{{ url_for('static', filename='sweetalert2/sweetalert2.all.min.js') }}"></script>

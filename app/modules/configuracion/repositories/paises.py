@@ -64,3 +64,23 @@ def listar_activos():
         .order_by(CfgPaises.nombre.asc())
         .all()
     )
+
+
+def buscar_activos(search_text="", limit=20):
+    """Busca países activos por nombre o código para el selector AJAX."""
+    query = CfgPaises.query.filter(CfgPaises.activo.is_(True))
+    if search_text:
+        pattern = f"%{search_text.strip()}%"
+        query = query.filter(
+            or_(
+                CfgPaises.nombre.ilike(pattern),
+                CfgPaises.iso2.ilike(pattern),
+                CfgPaises.iso3.ilike(pattern),
+                CfgPaises.codigo.ilike(pattern),
+            )
+        )
+    return (
+        query.order_by(CfgPaises.nombre.asc())
+        .limit(max(1, min(int(limit or 20), 50)))
+        .all()
+    )

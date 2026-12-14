@@ -16,8 +16,16 @@
                 button.dataset.unidadNombre || "";
             document.getElementById("editarUnidadDescripcion").value =
                 button.dataset.unidadDescripcion || "";
-            document.getElementById("editarUnidadSupervisor").value =
-                button.dataset.unidadSupervisor || "";
+            const liderSelect = document.getElementById("editarUnidadSupervisor");
+            if (window.SgdAjaxSelect) {
+                window.SgdAjaxSelect.setValue(
+                    liderSelect,
+                    button.dataset.unidadSupervisor || "",
+                    button.dataset.unidadSupervisorNombre || ""
+                );
+            } else {
+                liderSelect.value = button.dataset.unidadSupervisor || "";
+            }
             document.getElementById("editarUnidadActiva").checked =
                 button.dataset.unidadActiva === "true";
         });

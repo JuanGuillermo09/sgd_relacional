@@ -85,6 +85,7 @@
                                     data-ciudad-url="{{ url_for('configuracion.ciudades.edit_ciudad', ciudad_id=encode_id(ciudad.id_ciudad), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
                                     data-ciudad-nombre="{{ ciudad.nombre }}"
                                     data-ciudad-id-departamento="{{ ciudad.id_departamento }}"
+                                    data-ciudad-departamento-nombre="{{ ciudad.departamento.pais.nombre }}, {{ ciudad.departamento.nombre }}"
                                     data-ciudad-codigo="{{ ciudad.codigo or '' }}"
                                     data-ciudad-activo="{{ 'true' if ciudad.activo else 'false' }}"
                                     aria-label="Editar {{ ciudad.nombre }}">

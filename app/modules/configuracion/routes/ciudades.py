@@ -3,6 +3,7 @@ from flask import (
     abort,
     current_app,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -26,12 +27,44 @@ def requiere_sesion():
         return redirect(url_for("auth.login"))
 
 
-def _departamento_choices():
-    """Construye las opciones del selector usando departamentos activos."""
-    return [(0, "Selecciona una opción")] + [
-        (departamento.id_departamento, departamento.nombre)
-        for departamento in services.listar_departamentos()
-    ]
+def _etiqueta_departamento(departamento):
+    """Muestra país y departamento para distinguir nombres repetidos."""
+    texto = f"{departamento.pais.nombre}, {departamento.nombre}"
+    if not departamento.activo:
+        texto += " (inactivo)"
+    return texto
+
+
+def _departamento_choices(selected_id=None):
+    """Mantiene el placeholder y solo resuelve el departamento ya elegido."""
+    choices = [(0, "Selecciona una opción")]
+    if selected_id:
+        departamento = services.obtener_departamento(selected_id)
+        if departamento:
+            choices.append(
+                (departamento.id_departamento, _etiqueta_departamento(departamento))
+            )
+    return choices
+
+
+@bp.route("/departamentos", methods=["GET"])
+def buscar_departamentos():
+    """Entrega departamentos para el selector con búsqueda de ciudades."""
+    selected_id = request.args.get("id", type=int)
+    if selected_id is not None:
+        departamento = services.obtener_departamento(selected_id)
+        departamentos = [departamento] if departamento else []
+    else:
+        departamentos = services.buscar_departamentos(request.args.get("q", ""))
+    return jsonify(
+        [
+            {
+                "id": str(departamento.id_departamento),
+                "nombre": _etiqueta_departamento(departamento),
+            }
+            for departamento in departamentos
+        ]
+    )
 
 
 def _render_lista(
@@ -42,10 +75,11 @@ def _render_lista(
     ciudad_id=None,
 ):
     """Prepara selectores, resultados paginados y formularios de los modales."""
-    choices = _departamento_choices()
-    form.id_departamento.choices = choices
+    form.id_departamento.choices = _departamento_choices(form.id_departamento.data)
     edit_form = edit_form or CiudadesForm()
-    edit_form.id_departamento.choices = choices
+    edit_form.id_departamento.choices = _departamento_choices(
+        edit_form.id_departamento.data
+    )
     search_text = request.args.get("q", "").strip()
     requested_page = max(request.args.get("page", 1, type=int), 1)
     paginated_results = services.listar_ciudades_paginado(
@@ -69,16 +103,13 @@ def _render_lista(
 @bp.route("/", methods=["GET"])
 def list_ciudades():
     """Muestra el listado de ciudades y el formulario de alta."""
-    form = CiudadesForm()
-    form.id_departamento.choices = _departamento_choices()
-    return _render_lista(form)
+    return _render_lista(CiudadesForm())
 
 
 @bp.route("/", methods=["POST"])
 def create_ciudad():
     """Crea una ciudad validada y conserva los datos si hay errores."""
     form = CiudadesForm()
-    form.id_departamento.choices = _departamento_choices()
     if form.validate_on_submit():
         try:
             services.crear_ciudad(
@@ -115,7 +146,6 @@ def edit_ciudad(ciudad_id):
         abort(404)
 
     form = CiudadesForm()
-    form.id_departamento.choices = _departamento_choices()
 
     if form.validate_on_submit():
         try:

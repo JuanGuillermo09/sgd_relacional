@@ -78,3 +78,25 @@ def listar_activos():
         .order_by(CfgDepartamentos.nombre.asc())
         .all()
     )
+
+
+def buscar_activos(search_text="", limit=20):
+    """Busca departamentos activos por nombre o país para el selector AJAX."""
+    query = (
+        CfgDepartamentos.query
+        .filter(CfgDepartamentos.activo.is_(True))
+        .options(joinedload(CfgDepartamentos.pais))
+    )
+    if search_text:
+        pattern = f"%{search_text.strip()}%"
+        query = query.filter(
+            or_(
+                CfgDepartamentos.nombre.ilike(pattern),
+                CfgDepartamentos.pais.has(CfgPaises.nombre.ilike(pattern)),
+            )
+        )
+    return (
+        query.order_by(CfgDepartamentos.nombre.asc())
+        .limit(max(1, min(int(limit or 20), 50)))
+        .all()
+    )

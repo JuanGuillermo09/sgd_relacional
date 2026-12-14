@@ -33,6 +33,17 @@ def listar_categorias():
     """Devuelve categorías activas para el selector del formulario."""
     return categorias_repository.listar_activos()
 
+
+def buscar_categorias(search_text="", limit=20):
+    """Busca categorías activas para el selector con búsqueda."""
+    return categorias_repository.buscar_activas(search_text, limit)
+
+
+def obtener_categoria(categoria_id):
+    """Devuelve una categoría por ID o None cuando no existe."""
+    return categorias_repository.get_by_id(categoria_id)
+
+
 def obtener_valor(valor_id):
     """Busca un valor de lista o lanza el error de dominio si falta."""
     valor = repositories.get_by_id(valor_id)

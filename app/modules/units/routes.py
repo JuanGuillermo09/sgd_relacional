@@ -3,6 +3,7 @@ from flask import (
     abort,
     current_app,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -23,6 +24,30 @@ def requiere_sesion():
         return redirect(url_for("auth.login"))
 
 
+def _lider_choices(selected_id=None):
+    """Mantiene la opción vacía y solo resuelve el líder ya elegido."""
+    choices = [("", "Sin líder asignado")]
+    if selected_id:
+        persona = services.obtener_persona(selected_id)
+        if persona:
+            choices.append(
+                (str(persona.id_persona), services.serializar_persona(persona)["nombre"])
+            )
+    return choices
+
+
+@bp.route("/buscar-personas", methods=["GET"])
+def buscar_lideres():
+    """Entrega personas activas para el selector de líder de unidad."""
+    selected_id = request.args.get("id")
+    if selected_id is not None:
+        persona = services.obtener_persona(selected_id)
+        personas = [persona] if persona else []
+    else:
+        personas = services.buscar_personas_activas(request.args.get("q", ""))
+    return jsonify([services.serializar_persona(persona) for persona in personas])
+
+
 def _render_lista(
     form,
     edit_form=None,
@@ -31,6 +56,9 @@ def _render_lista(
     unidad_id=None,
 ):
     """Renderiza el listado y conserva los datos del formulario tras un error."""
+    form.id_supervisor.choices = _lider_choices(form.id_supervisor.data)
+    edit_form = edit_form or UnidadForm()
+    edit_form.id_supervisor.choices = _lider_choices(edit_form.id_supervisor.data)
     search_text = request.args.get("q", "").strip()
     requested_page = max(request.args.get("page", 1, type=int), 1)
     paginated_results = services.listar_unidades_paginado(
@@ -41,7 +69,7 @@ def _render_lista(
     return render_template(
         "units_list.html",
         form=form,
-        edit_form=edit_form or UnidadForm(),
+        edit_form=edit_form,
         unidades=paginated_results.items,
         pagination=paginated_results,
         search_query=search_text,
@@ -76,6 +104,11 @@ def create_unidad():
             return redirect(url_for("units.list_units"))
         except services.CodigoDuplicado:
             flash("Ya existe una unidad con ese código.", "danger")
+        except services.LiderNoDisponible:
+            form.id_supervisor.errors.append(
+                "La persona seleccionada como líder no existe o no está activa."
+            )
+            flash("No fue posible guardar la unidad.", "danger")
         except Exception as error:
             current_app.logger.exception("Error al crear la unidad: %s", error)
             flash("No fue posible guardar la unidad.", "danger")
@@ -120,6 +153,11 @@ def edit_unidad(unidad_id):
             )
         except services.CodigoDuplicado:
             flash("Ya existe una unidad con ese código.", "danger")
+        except services.LiderNoDisponible:
+            form.id_supervisor.errors.append(
+                "La persona seleccionada como líder no existe o no está activa."
+            )
+            flash("No fue posible actualizar la unidad.", "danger")
         except Exception as error:
             current_app.logger.exception("Error al actualizar la unidad: %s", error)
             flash("No fue posible actualizar la unidad.", "danger")

@@ -24,6 +24,14 @@
                 const datasetKey = `persona${key.charAt(0).toUpperCase()}${key.slice(1)}`;
                 if (field) field.value = button.dataset[datasetKey] || "";
             });
+            const ciudadSelect = document.getElementById("editarPersonaCiudad");
+            if (window.SgdAjaxSelect) {
+                window.SgdAjaxSelect.setValue(
+                    ciudadSelect,
+                    button.dataset.personaCiudad || "",
+                    button.dataset.personaCiudadNombre || ""
+                );
+            }
             document.getElementById("editarPersonaActiva").checked =
                 button.dataset.personaActiva === "true";
         });
@@ -47,6 +55,13 @@
             document.getElementById(elementId).value =
                 editState.dataset[key] || "";
         });
+        if (window.SgdAjaxSelect) {
+            window.SgdAjaxSelect.setValue(
+                document.getElementById("editarPersonaCiudad"),
+                editState.dataset.ciudad || "",
+                editState.dataset.ciudadNombre || ""
+            );
+        }
         document.getElementById("editarPersonaActiva").checked =
             editState.dataset.activa === "true";
         bootstrap.Modal.getOrCreateInstance(

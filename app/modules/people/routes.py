@@ -3,6 +3,7 @@ from flask import (
     abort,
     current_app,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -35,6 +36,20 @@ def _asignar_opciones(form, opciones):
     ]
 
 
+def _conservar_ciudad_elegida(form):
+    """Agrega la opción actual al selector si no vino precargada."""
+    ciudad_id = form.l_nacimiento.data
+    if not ciudad_id:
+        return
+    if any(str(valor) == str(ciudad_id) for valor, _ in form.l_nacimiento.choices):
+        return
+    ciudad = services.obtener_ciudad(ciudad_id)
+    if ciudad:
+        form.l_nacimiento.choices.append(
+            (str(ciudad.id_ciudad), services.etiqueta_ciudad(ciudad))
+        )
+
+
 def _render_lista(
     form,
     edit_form=None,
@@ -58,6 +73,8 @@ def _render_lista(
         services.opciones_formulario(persona) if persona else opciones
     )
     _asignar_opciones(edit_form, opciones_edicion)
+    _conservar_ciudad_elegida(form)
+    _conservar_ciudad_elegida(edit_form)
 
     return render_template(
         "people_list.html",
@@ -70,6 +87,26 @@ def _render_lista(
         abrir_modal_edicion=abrir_modal_edicion,
         persona_id=persona_id,
         persona=persona,
+    )
+
+
+@bp.route("/ciudades", methods=["GET"])
+def buscar_ciudades():
+    """Entrega ciudades para los selectores con búsqueda de personas y perfil."""
+    selected_id = request.args.get("id", type=int)
+    if selected_id is not None:
+        ciudad = services.obtener_ciudad(selected_id)
+        ciudades = [ciudad] if ciudad else []
+    else:
+        ciudades = services.buscar_ciudades(request.args.get("q", ""))
+    return jsonify(
+        [
+            {
+                "id": str(ciudad.id_ciudad),
+                "nombre": services.etiqueta_ciudad(ciudad),
+            }
+            for ciudad in ciudades
+        ]
     )
 
 

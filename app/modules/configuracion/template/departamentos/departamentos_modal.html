@@ -28,13 +28,13 @@
                     </div>
                     <div class="mb-3">
                         {{ form.id_pais.label(class="form-label") }}
-                        {{ form.id_pais(class="form-select", required=true) }}
+                        {{ form.id_pais(class="form-select", required=true,
+                        data_search_url=url_for('configuracion.departamentos.buscar_paises'),
+                        data_placeholder="Buscar un país...",
+                        data_empty_message="No se encontraron países con esa búsqueda.") }}
                         {% for error in form.id_pais.errors %}
                         <div class="text-danger small">{{ error }}</div>
                         {% endfor %}
-                        {% if not form.id_pais.choices %}
-                        <div class="text-muted small">Primero debes registrar un país.</div>
-                        {% endif %}
                     </div>
                     <div class="mb-3">
                         {{ form.codigo.label(class="form-label") }}
@@ -50,8 +50,7 @@
                     </div>
                     <div class="d-flex justify-content-between">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary"
-                            {% if not form.id_pais.choices %}disabled{% endif %}>
+                        <button type="submit" class="btn btn-primary">
                             Guardar departamento
                         </button>
                     </div>
@@ -92,20 +91,13 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="editarDepartamentoPais">País</label>
-                        <select id="editarDepartamentoPais" name="id_pais" class="form-select" required>
-                            {% for pais_id, pais_nombre in edit_form.id_pais.choices %}
-                            <option value="{{ pais_id }}"
-                                {% if edit_form.id_pais.data == pais_id %}selected{% endif %}>
-                                {{ pais_nombre }}
-                            </option>
-                            {% endfor %}
-                        </select>
+                        {{ edit_form.id_pais(id="editarDepartamentoPais", class="form-select", required=true,
+                        data_search_url=url_for('configuracion.departamentos.buscar_paises'),
+                        data_placeholder="Buscar un país...",
+                        data_empty_message="No se encontraron países con esa búsqueda.") }}
                         {% for error in edit_form.id_pais.errors %}
                         <div class="text-danger small">{{ error }}</div>
                         {% endfor %}
-                        {% if not edit_form.id_pais.choices %}
-                        <div class="text-muted small">No hay países disponibles.</div>
-                        {% endif %}
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="editarDepartamentoCodigo">Código</label>
@@ -126,8 +118,7 @@
                     </div>
                     <div class="d-flex justify-content-between">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary"
-                            {% if not edit_form.id_pais.choices %}disabled{% endif %}>
+                        <button type="submit" class="btn btn-primary">
                             Guardar cambios
                         </button>
                     </div>

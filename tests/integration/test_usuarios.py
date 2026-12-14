@@ -2,6 +2,7 @@ from io import BytesIO
 import re
 import uuid
 from types import SimpleNamespace
+from urllib.parse import unquote
 
 from PIL import Image
 import pytest
@@ -9,6 +10,10 @@ from werkzeug.security import check_password_hash
 
 import app as app_module
 from app import create_app
+from app.core.id_security import decode_id, encode_id
+from app.core.session_security import SESSION_PASSWORD_KEY, firma_clave
+from app.extensions import db
+from app.models.usuarios import IamUsuarios
 from app.modules.configuracion.routes import usuarios as routes
 from app.modules.configuracion.services import usuarios as services
 
@@ -47,11 +52,23 @@ def client(monkeypatch, tmp_path):
         "listar_personas_activas",
         lambda: [],
     )
+    monkeypatch.setattr(routes.services, "hay_personas_activas", lambda: False)
     monkeypatch.setattr(routes.role_services.repositories, "listar", lambda: [])
-    with app.test_client() as test_client:
-        with test_client.session_transaction() as session:
-            session["user_id"] = str(uuid.uuid4())
-        yield test_client
+    with app.app_context():
+        active_user = (
+            db.session.query(IamUsuarios)
+            .filter(IamUsuarios.activo.is_(True))
+            .first()
+        )
+        user_id = str(active_user.id_usuario)
+        password_signature = firma_clave(active_user.clave)
+
+        with app.test_client() as test_client:
+            with test_client.session_transaction() as session:
+                session["user_id"] = user_id
+                session["_user_id"] = user_id
+                session[SESSION_PASSWORD_KEY] = password_signature
+            yield test_client
 
 
 def _png_upload():
@@ -88,9 +105,9 @@ def test_create_user_uses_default_avatar_without_assigning_roles(client, monkeyp
     )
 
     assert response.status_code == 302
-    assert response.headers["Location"].endswith(
-        f"/usuarios/?editar={created_user.id_usuario}"
-    )
+    location = response.headers["Location"]
+    assert location.startswith("/usuarios/?editar=")
+    assert decode_id(unquote(location.split("editar=", 1)[1])) == created_user.id_usuario
     assert len(calls) == 1
     assert calls[0][0][:4] == ("Ana Pérez", "ana", "ana@example.com", "password")
     assert calls[0][0][4] is True
@@ -132,9 +149,9 @@ def test_create_user_can_associate_an_active_person(client, monkeypatch):
     )
 
     assert response.status_code == 302
-    assert response.headers["Location"].endswith(
-        f"/usuarios/?editar={created_user.id_usuario}"
-    )
+    location = response.headers["Location"]
+    assert location.startswith("/usuarios/?editar=")
+    assert decode_id(unquote(location.split("editar=", 1)[1])) == created_user.id_usuario
     assert calls[0][1]["id_persona"] == person_id
 
 
@@ -154,12 +171,16 @@ def test_created_user_edit_url_opens_prefilled_edit_modal(client, monkeypatch):
     monkeypatch.setattr(routes.services, "obtener_usuario", lambda _id: user)
     monkeypatch.setattr(routes.role_services.repositories, "listar", lambda: [role])
 
-    response = client.get(f"/usuarios/?editar={user_id}")
+    response = client.get(f"/usuarios/?editar={encode_id(user_id)}")
     page = response.get_data(as_text=True)
 
     assert response.status_code == 200
     assert 'data-open-edit-modal="true"' in page
-    assert f'data-edit-url="/usuarios/{user_id}/editar"' in page
+    edit_url = re.search(r'data-edit-url="([^"]+)"', page)
+    assert edit_url is not None
+    edit_path = unquote(edit_url.group(1)).split("?", 1)[0]
+    assert edit_path.endswith("/editar")
+    assert decode_id(edit_path.split("/")[-2]) == user_id
     assert 'value="ana"' in page
     assert 'value="Ana Pérez"' in page
     assert re.search(
@@ -368,7 +389,7 @@ def test_edit_user_passes_selected_person_to_service(client, monkeypatch):
     )
 
     response = client.post(
-        f"/usuarios/{user_id}/editar",
+        f"/usuarios/{encode_id(user_id)}/editar",
         data={
             "usuario": "ana",
             "nombre": "Persona Asociada",
@@ -380,7 +401,7 @@ def test_edit_user_passes_selected_person_to_service(client, monkeypatch):
     )
 
     assert response.status_code == 302
-    assert calls[0][-1] == person_id
+    assert calls[0][-2] == person_id
 
 
 def test_edit_user_rejects_non_image_upload(client, monkeypatch):
@@ -403,7 +424,7 @@ def test_edit_user_rejects_non_image_upload(client, monkeypatch):
     )
 
     response = client.post(
-        f"/usuarios/{user_id}/editar",
+        f"/usuarios/{encode_id(user_id)}/editar",
         data={
             "usuario": "ana",
             "nombre": "Ana Pérez",
@@ -441,7 +462,7 @@ def test_edit_user_accepts_uuid_and_preserves_photo_when_no_new_file(client, mon
     )
 
     response = client.post(
-        f"/usuarios/{user_id}/editar?page=3&q=ana",
+        f"/usuarios/{encode_id(user_id)}/editar?page=3&q=ana",
         data={
             "usuario": "ana",
             "nombre": "Ana María Pérez",
@@ -488,7 +509,7 @@ def test_edit_user_replaces_uploaded_photo_but_keeps_default_avatar(
     monkeypatch.setattr(routes.services, "editar_usuario", lambda *_args: user)
 
     response = client.post(
-        f"/usuarios/{user_id}/editar",
+        f"/usuarios/{encode_id(user_id)}/editar",
         data={
             "usuario": "ana",
             "nombre": "Ana Pérez",

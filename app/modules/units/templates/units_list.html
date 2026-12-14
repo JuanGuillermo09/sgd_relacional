@@ -53,7 +53,7 @@
                             <th>Código</th>
                             <th>Nombre</th>
                             <th>Descripción</th>
-                            <th>Supervisor (UUID)</th>
+                            <th>Líder de unidad</th>
                             <th>Estado</th>
                             <th></th>
                         </tr>
@@ -66,7 +66,7 @@
                             <td class="align-middle">{{ unidad.codigo }}</td>
                             <td class="align-middle">{{ unidad.nombre }}</td>
                             <td class="align-middle">{{ unidad.descripcion or '—' }}</td>
-                            <td class="align-middle">{{ unidad.id_supervisor or 'Sin supervisor' }}</td>
+                            <td class="align-middle">{{ unidad.supervisor.nombre if unidad.supervisor else 'Sin líder asignado' }}</td>
                             <td class="align-middle text-center">
                                 <span class="material-symbols-rounded"
                                     style="color: {{ '#16a34a' if unidad.activo else '#dc2626' }};"
@@ -85,6 +85,7 @@
                                     data-unidad-nombre="{{ unidad.nombre }}"
                                     data-unidad-descripcion="{{ unidad.descripcion or '' }}"
                                     data-unidad-supervisor="{{ unidad.id_supervisor or '' }}"
+                                    data-unidad-supervisor-nombre="{{ (unidad.supervisor.nombre ~ ' (inactiva)') if unidad.supervisor and not unidad.supervisor.activo else (unidad.supervisor.nombre if unidad.supervisor else '') }}"
                                     data-unidad-activa="{{ 'true' if unidad.activo else 'false' }}"
                                     aria-label="Editar {{ unidad.nombre }}">
                                     <span class="material-symbols-rounded">edit</span>
@@ -131,6 +132,10 @@
 </script>
 {% endif %}
 {% if abrir_modal_edicion %}
+{% set lider_actual = namespace(texto='') %}
+{% for valor, texto in edit_form.id_supervisor.choices %}
+{% if edit_form.id_supervisor.data and valor|string == edit_form.id_supervisor.data|string %}{% set lider_actual.texto = texto %}{% endif %}
+{% endfor %}
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const modal = document.getElementById("editarUnidadModal");
@@ -142,8 +147,16 @@
             {{ (edit_form.nombre.data or '')|tojson }};
         document.getElementById("editarUnidadDescripcion").value =
             {{ (edit_form.descripcion.data or '')|tojson }};
-        document.getElementById("editarUnidadSupervisor").value =
-            {{ (edit_form.id_supervisor.data or '')|tojson }};
+        if (window.SgdAjaxSelect) {
+            window.SgdAjaxSelect.setValue(
+                document.getElementById("editarUnidadSupervisor"),
+                {{ (edit_form.id_supervisor.data|string if edit_form.id_supervisor.data else '')|tojson }},
+                {{ lider_actual.texto|tojson }}
+            );
+        } else {
+            document.getElementById("editarUnidadSupervisor").value =
+                {{ (edit_form.id_supervisor.data|string if edit_form.id_supervisor.data else '')|tojson }};
+        }
         document.getElementById("editarUnidadActiva").checked =
             {{ edit_form.activo.data|tojson }};
         bootstrap.Modal.getOrCreateInstance(modal).show();

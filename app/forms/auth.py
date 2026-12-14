@@ -38,7 +38,10 @@ class RestablecerClaveForm(FlaskForm):
         "Nueva contraseña",
         validators=[
             DataRequired(message="El campo nueva contraseña es obligatorio."),
-            Length(min=6, message="La contraseña debe tener al menos 6 caracteres."),
+            Length(
+                min=8,
+                message="La contraseña debe tener al menos 8 caracteres.",
+            ),
             EqualTo('confirm_password', message="Las contraseñas no coinciden.")
         ]
     )

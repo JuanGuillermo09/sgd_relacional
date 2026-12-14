@@ -28,13 +28,13 @@
                     </div>
                     <div class="mb-3">
                         {{ form.id_departamento.label(class="form-label") }}
-                        {{ form.id_departamento(class="form-select", required=true) }}
+                        {{ form.id_departamento(class="form-select", required=true,
+                        data_search_url=url_for('configuracion.ciudades.buscar_departamentos'),
+                        data_placeholder="Buscar por departamento o país...",
+                        data_empty_message="No se encontraron departamentos con esa búsqueda.") }}
                         {% for error in form.id_departamento.errors %}
                         <div class="text-danger small">{{ error }}</div>
                         {% endfor %}
-                        {% if not form.id_departamento.choices %}
-                        <div class="text-muted small">Primero debes registrar un departamento.</div>
-                        {% endif %}
                     </div>
                     <div class="mb-3">
                         {{ form.codigo.label(class="form-label") }}
@@ -50,8 +50,7 @@
                     </div>
                     <div class="d-flex justify-content-between">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary"
-                            {% if not form.id_departamento.choices %}disabled{% endif %}>
+                        <button type="submit" class="btn btn-primary">
                             Guardar ciudad
                         </button>
                     </div>
@@ -92,21 +91,13 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="editarCiudadDepartamento">Departamento</label>
-                        <select id="editarCiudadDepartamento" name="id_departamento"
-                            class="form-select" required>
-                            {% for departamento_id, departamento_nombre in edit_form.id_departamento.choices %}
-                            <option value="{{ departamento_id }}"
-                                {% if edit_form.id_departamento.data == departamento_id %}selected{% endif %}>
-                                {{ departamento_nombre }}
-                            </option>
-                            {% endfor %}
-                        </select>
+                        {{ edit_form.id_departamento(id="editarCiudadDepartamento", class="form-select", required=true,
+                        data_search_url=url_for('configuracion.ciudades.buscar_departamentos'),
+                        data_placeholder="Buscar por departamento o país...",
+                        data_empty_message="No se encontraron departamentos con esa búsqueda.") }}
                         {% for error in edit_form.id_departamento.errors %}
                         <div class="text-danger small">{{ error }}</div>
                         {% endfor %}
-                        {% if not edit_form.id_departamento.choices %}
-                        <div class="text-muted small">No hay departamentos disponibles.</div>
-                        {% endif %}
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="editarCiudadCodigo">Código</label>
@@ -127,8 +118,7 @@
                     </div>
                     <div class="d-flex justify-content-between">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary"
-                            {% if not edit_form.id_departamento.choices %}disabled{% endif %}>
+                        <button type="submit" class="btn btn-primary">
                             Guardar cambios
                         </button>
                     </div>

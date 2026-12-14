@@ -4,6 +4,10 @@
     // Todos los formularios dentro de un modal vuelven a su estado inicial al cerrarse.
     document.querySelectorAll(".modal").forEach((modal) => {
         modal.addEventListener("hidden.bs.modal", () => {
+            if (modal.id === "perfilModal") {
+                return;
+            }
+
             modal.querySelectorAll("form").forEach((form) => {
                 // Se limpian también los formularios de edición, cuyos valores iniciales
                 // pueden venir cargados desde la fila seleccionada.

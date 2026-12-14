@@ -41,7 +41,12 @@
                     </div>
                     <div class="mb-3">
                         {{ form.id_supervisor.label(class="form-label") }}
-                        {{ form.id_supervisor(class="form-control", maxlength="36", placeholder="UUID de la persona supervisora (opcional)") }}
+                        {{ form.id_supervisor(class="form-select",
+                        data_search_url=url_for('units.buscar_lideres'),
+                        data_placeholder="Buscar una persona...",
+                        data_empty_message="No se encontraron personas activas con ese nombre.",
+                        data_empty_label="Sin líder asignado") }}
+                        <div class="form-text">Opcional. Puedes dejar la unidad sin líder.</div>
                         {% for error in form.id_supervisor.errors %}
                         <div class="text-danger small">{{ error }}</div>
                         {% endfor %}
@@ -103,8 +108,13 @@
                         {% endfor %}
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="editarUnidadSupervisor">ID del supervisor</label>
-                        <input id="editarUnidadSupervisor" name="id_supervisor" class="form-control" maxlength="36">
+                        <label class="form-label" for="editarUnidadSupervisor">Líder de unidad (opcional)</label>
+                        {{ edit_form.id_supervisor(id="editarUnidadSupervisor", class="form-select",
+                        data_search_url=url_for('units.buscar_lideres'),
+                        data_placeholder="Buscar una persona...",
+                        data_empty_message="No se encontraron personas activas con ese nombre.",
+                        data_empty_label="Sin líder asignado") }}
+                        <div class="form-text">Opcional. Puedes dejar la unidad sin líder.</div>
                         {% for error in edit_form.id_supervisor.errors %}
                         <div class="text-danger small">{{ error }}</div>
                         {% endfor %}

@@ -1,6 +1,6 @@
 {# Formularios independientes para alta y edición de usuarios. #}
 <div class="modal fade" id="crearUsuarioModal" tabindex="-1" aria-labelledby="crearUsuarioModalLabel"
-    aria-hidden="true">
+    aria-hidden="true" data-has-active-people="{{ 'true' if hay_personas_activas else 'false' }}">
     <div class="modal-dialog modal-dialog-centered modal-lg user-form-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -30,33 +30,28 @@
                     </div>
                     <div id="crearUsuarioPersonaPanel" class="mb-3"
                         {% if form.asociar_persona.data != "si" %}hidden{% endif %}>
-                        {% set selected_create_person = namespace(name='') %}
-                        {% for persona in personas_creacion %}
-                        {% if form.id_persona.data and form.id_persona.data|string == persona.id_persona|string %}
-                        {% set selected_create_person.name = persona.nombre %}
-                        {% endif %}
-                        {% endfor %}
                         {{ form.id_persona.label(class="form-label") }}
-                        <div class="person-picker" data-person-picker>
+                        <div class="person-picker" data-person-picker
+                            data-search-url="{{ url_for('configuracion.usuarios.buscar_personas') }}">
                             <input id="crearUsuarioBuscarPersona" class="form-control"
                                 type="search" role="combobox" aria-autocomplete="list"
                                 aria-expanded="false" aria-controls="crearUsuarioOpcionesPersona"
                                 aria-label="Buscar y seleccionar persona activa"
                                 placeholder="Busca una persona por nombre..."
                                 autocomplete="off" data-persona-input
-                                value="{{ selected_create_person.name }}">
+                                value="{{ selected_create_person.nombre if selected_create_person else '' }}">
                             <input id="crearUsuarioIdPersona" type="hidden" name="id_persona"
                                 value="{{ form.id_persona.data or '' }}" data-persona-value>
                             <div id="crearUsuarioOpcionesPersona" class="person-picker-options"
                                 role="listbox" data-persona-options hidden>
-                            {% for persona in personas_creacion %}
+                            {% if form.id_persona.data and selected_create_person %}
                             <button type="button" class="person-picker-option" role="option"
-                                aria-selected="false" data-persona-option
-                                data-person-id="{{ persona.id_persona }}"
-                                data-person-name="{{ persona.nombre }}">
-                                {{ persona.nombre }}
+                                aria-selected="false" data-persona-option data-persona-fixed
+                                data-person-id="{{ form.id_persona.data }}"
+                                data-person-name="{{ selected_create_person.nombre }}">
+                                {{ selected_create_person.nombre }}
                             </button>
-                            {% endfor %}
+                            {% endif %}
                             <div class="person-picker-empty" data-persona-empty hidden>
                                 No se encontraron personas con ese nombre.
                             </div>
@@ -65,7 +60,7 @@
                         {% for error in form.id_persona.errors %}
                         <div class="text-danger small">{{ error }}</div>
                         {% endfor %}
-                        {% if not personas_creacion %}
+                        {% if not hay_personas_activas %}
                         <div class="form-text">No hay personas activas disponibles para asociar.</div>
                         {% endif %}
                     </div>
@@ -196,41 +191,55 @@
                             {% endfor %}
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            {{ edit_form.clave.label(class="form-label", for_="editarUsuarioClave") }}
+                            {{ edit_form.clave(id="editarUsuarioClave", class="form-control",
+                            maxlength="100", autocomplete="new-password") }}
+                            {% for error in edit_form.clave.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">Déjalo vacío para conservar la contraseña actual.</div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            {{ edit_form.confirmar_clave.label(class="form-label", for_="editarUsuarioConfirmarClave") }}
+                            {{ edit_form.confirmar_clave(id="editarUsuarioConfirmarClave", class="form-control",
+                            maxlength="100", autocomplete="new-password") }}
+                            {% for error in edit_form.confirmar_clave.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
                     <div class="mb-3">
-                        {% set selected_edit_person = namespace(name='') %}
-                        {% for persona in personas_edicion %}
-                        {% if edit_form.id_persona.data and edit_form.id_persona.data|string == persona.id_persona|string %}
-                        {% set selected_edit_person.name = persona.nombre %}
-                        {% endif %}
-                        {% endfor %}
                         <label class="form-label" for="editarUsuarioBuscarPersona">
                             Persona asociada
                         </label>
-                        <div class="person-picker" data-person-picker>
+                        <div class="person-picker" data-person-picker
+                            data-search-url="{{ url_for('configuracion.usuarios.buscar_personas') }}">
                             <input id="editarUsuarioBuscarPersona" class="form-control"
                                 type="search" role="combobox" aria-autocomplete="list"
                                 aria-expanded="false" aria-controls="editarUsuarioOpcionesPersona"
                                 aria-label="Buscar y seleccionar persona"
                                 placeholder="Busca una persona por nombre..."
                                 autocomplete="off" data-persona-input
-                                value="{{ selected_edit_person.name }}">
+                                value="{{ selected_edit_person.nombre if selected_edit_person else '' }}">
                             <input id="editarUsuarioIdPersona" type="hidden" name="id_persona"
                                 value="{{ edit_form.id_persona.data or '' }}" data-persona-value>
                             <div id="editarUsuarioOpcionesPersona" class="person-picker-options"
                                 role="listbox" data-persona-options hidden>
                             <button type="button" class="person-picker-option" role="option"
-                                aria-selected="false" data-persona-option data-person-id=""
-                                data-person-name="">
+                                aria-selected="false" data-persona-option data-persona-fixed
+                                data-person-id="" data-person-name="">
                                 Sin persona asociada
                             </button>
-                            {% for persona in personas_edicion %}
+                            {% if usuario_edicion and selected_edit_person %}
                             <button type="button" class="person-picker-option" role="option"
-                                aria-selected="false" data-persona-option
-                                data-person-id="{{ persona.id_persona }}"
-                                data-person-name="{{ persona.nombre }}">
-                                {{ persona.nombre }}{% if not persona.activo %} (inactiva, relación actual){% endif %}
+                                aria-selected="false" data-persona-option data-persona-fixed
+                                data-person-id="{{ usuario_edicion.id_persona }}"
+                                data-person-name="{{ selected_edit_person.nombre }}">
+                                {{ selected_edit_person.nombre }}{% if not selected_edit_person.activo %} (inactiva, relación actual){% endif %}
                             </button>
-                            {% endfor %}
+                            {% endif %}
                             <div class="person-picker-empty" data-persona-empty hidden>
                                 No se encontraron personas con ese nombre.
                             </div>

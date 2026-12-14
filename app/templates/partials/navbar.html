@@ -60,8 +60,12 @@
                             <img src="{{ safe_url_for('static', filename='uploads/' + user_image, v=image_version(user_image)) }}"
                                 class="profile-photo-nav" loading="lazy">
 
-                            <p class="text-wrap text-break mt-2 mb-0">
-                                {{ user_login | upper }}
+                            <p class="profile-name-nav text-wrap text-break mt-2 mb-0">
+                                {{ user_name | upper }}
+                            </p>
+
+                            <p class="profile-username-nav text-wrap text-break mb-0">
+                                {{ user_login }}
                             </p>
 
                         </div>
@@ -71,10 +75,9 @@
 
                     <li>
                         <a class="dropdown-item"
-                            href="{{ url_for('panel.panel') }}"
-                            data-modal
-                            data-title="Editar perfil"
-                            data-tipo="perfil">
+                            href="#"
+                            data-bs-toggle="modal"
+                            data-bs-target="#perfilModal">
 
                             <span class="material-symbols-rounded">edit</span>
                             Editar Perfil

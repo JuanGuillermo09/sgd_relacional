@@ -1,0 +1,114 @@
+<div class="modal fade" id="perfilModal" tabindex="-1" aria-labelledby="perfilModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h1 class="modal-title fs-5" id="perfilModalLabel">Mi perfil</h1>
+                    <p class="mb-0 text-muted">Consulta y actualiza tus datos personales.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                {% if perfil_form %}
+                <form method="POST" enctype="multipart/form-data" action="{{ url_for('perfil.mi_perfil') }}">
+                    {{ perfil_form.hidden_tag() }}
+                    <div class="small text-muted mb-3">
+                        Nombre: <strong>{{ user_name }}</strong><br>
+                        Usuario: <strong>{{ perfil_usuario.usuario }}</strong>
+                        · Correo: <strong>{{ perfil_usuario.correo }}</strong>
+                    </div>
+                    <div class="profile-image-block mb-4 text-center">
+                        <img id="perfilImagenPreview"
+                            src="{{ safe_url_for('static', filename='uploads/' ~ (perfil_usuario.imagen or 'avatar/avatar.png'), v=image_version(perfil_usuario.imagen or 'avatar/avatar.png')) }}"
+                            data-original-src="{{ safe_url_for('static', filename='uploads/' ~ (perfil_usuario.imagen or 'avatar/avatar.png'), v=image_version(perfil_usuario.imagen or 'avatar/avatar.png')) }}"
+                            alt="Imagen de {{ perfil_usuario.nombre }}" class="profile-photo profile-photo--lg">
+
+                        <div class="mt-3 mx-auto" style="max-width: 360px;">
+                            <label for="perfilImagen" class="form-label">Imagen de perfil</label>
+                            <input id="perfilImagen" name="imagen" class="form-control" type="file"
+                                accept="image/png,image/jpeg,image/webp">
+                            {% for error in perfil_form.imagen.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    {% if perfil_persona %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ perfil_form.p_nombre.label(class="form-label") }}
+                            {{ perfil_form.p_nombre(class="form-control") }}
+                            {% for error in perfil_form.p_nombre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ perfil_form.s_nombre.label(class="form-label") }}
+                            {{ perfil_form.s_nombre(class="form-control") }}
+                            {% for error in perfil_form.s_nombre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ perfil_form.p_apellido.label(class="form-label") }}
+                            {{ perfil_form.p_apellido(class="form-control") }}
+                            {% for error in perfil_form.p_apellido.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ perfil_form.s_apellido.label(class="form-label") }}
+                            {{ perfil_form.s_apellido(class="form-control") }}
+                            {% for error in perfil_form.s_apellido.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ perfil_form.f_nacimiento.label(class="form-label") }}
+                            {{ perfil_form.f_nacimiento(class="form-control") }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ perfil_form.l_nacimiento.label(class="form-label") }}
+                            {{ perfil_form.l_nacimiento(id="perfilLugarNacimiento", class="form-select",
+                            data_search_url=url_for('perfil.buscar_ciudades'),
+                            data_placeholder="Busca un país, departamento o ciudad...",
+                            data_empty_message="No se encontraron lugares con esa búsqueda.",
+                            data_empty_label="Sin especificar") }}
+                            {% for error in perfil_form.l_nacimiento.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ perfil_form.genero.label(class="form-label") }}
+                            {{ perfil_form.genero(class="form-select") }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ perfil_form.gs_rh.label(class="form-label") }}
+                            {{ perfil_form.gs_rh(class="form-select") }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ perfil_form.estado_civil.label(class="form-label") }}
+                            {{ perfil_form.estado_civil(class="form-select") }}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        Tu usuario no tiene una persona asociada. Puedes cambiar la contraseña desde aquí.
+                    </div>
+                    {% endif %}
+                    <hr>
+                    <h2 class="h6">Cambiar contraseña</h2>
+                    <p class="form-text">Deja los campos vacíos para conservar la contraseña actual.</p>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ perfil_form.clave.label(class="form-label") }}
+                            {{ perfil_form.clave(class="form-control", autocomplete="new-password") }}
+                            {% for error in perfil_form.clave.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ perfil_form.confirmar_clave.label(class="form-label") }}
+                            {{ perfil_form.confirmar_clave(class="form-control", autocomplete="new-password") }}
+                            {% for error in perfil_form.confirmar_clave.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="alert alert-info mb-0">
+                    Tu usuario no tiene una persona asociada. Solicita al administrador que complete esta asociación.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

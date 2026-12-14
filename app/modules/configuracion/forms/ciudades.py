@@ -25,7 +25,9 @@ class CiudadesForm(FlaskForm):
         coerce=_coerce_optional_int,
         validators=[
             DataRequired(message="Debes seleccionar un departamento.")
-        ]
+        ],
+        # El selector busca por AJAX: la existencia la valida el servicio.
+        validate_choice=False,
     )
     codigo = StringField(
         'Código',

@@ -58,3 +58,21 @@ def listar_activos():
         .order_by(CfgCategorias.nombre.asc())
         .all()
     )
+
+
+def buscar_activas(search_text="", limit=20):
+    """Busca categorías activas por nombre o código para el selector AJAX."""
+    query = CfgCategorias.query.filter(CfgCategorias.activo.is_(True))
+    if search_text:
+        pattern = f"%{search_text.strip()}%"
+        query = query.filter(
+            or_(
+                CfgCategorias.nombre.ilike(pattern),
+                CfgCategorias.codigo.ilike(pattern),
+            )
+        )
+    return (
+        query.order_by(CfgCategorias.nombre.asc())
+        .limit(max(1, min(int(limit or 20), 50)))
+        .all()
+    )

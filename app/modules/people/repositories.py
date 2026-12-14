@@ -8,6 +8,7 @@ from app.modules.configuracion.models.categorias import CfgCategorias
 from app.modules.configuracion.models.ciudades import CfgCiudades
 from app.modules.configuracion.models.departamentos import CfgDepartamentos
 from app.modules.configuracion.models.lista_valores import CfgListaValores
+from app.modules.configuracion.models.paises import CfgPaises
 
 from .models import HcmPersonas
 
@@ -65,7 +66,15 @@ def get_by_id(persona_id):
 
 def listar_ciudades(include_id=None):
     """Obtiene ciudades activas y, al editar, conserva la ciudad actual."""
-    query = CfgCiudades.query.join(CfgDepartamentos)
+    query = (
+        CfgCiudades.query
+        .join(CfgDepartamentos)
+        .options(
+            joinedload(CfgCiudades.departamento).joinedload(
+                CfgDepartamentos.pais
+            )
+        )
+    )
     if include_id is None:
         query = query.filter(CfgCiudades.activo.is_(True))
     else:
@@ -79,6 +88,60 @@ def listar_ciudades(include_id=None):
         CfgDepartamentos.nombre.asc(),
         CfgCiudades.nombre.asc(),
     ).all()
+
+
+def get_ciudad(ciudad_id):
+    """Recupera una ciudad con su departamento y país para mostrarla."""
+    if ciudad_id in (None, ""):
+        return None
+    return (
+        CfgCiudades.query
+        .options(
+            joinedload(CfgCiudades.departamento).joinedload(
+                CfgDepartamentos.pais
+            )
+        )
+        .filter(CfgCiudades.id_ciudad == ciudad_id)
+        .first()
+    )
+
+
+def buscar_ciudades(search_text="", limit=20):
+    """Busca ciudades activas por nombre, departamento o país para el AJAX."""
+    query = (
+        CfgCiudades.query
+        .filter(CfgCiudades.activo.is_(True))
+        .options(
+            joinedload(CfgCiudades.departamento).joinedload(
+                CfgDepartamentos.pais
+            )
+        )
+    )
+    if search_text:
+        pattern = f"%{search_text.strip()}%"
+        query = query.filter(
+            or_(
+                CfgCiudades.nombre.ilike(pattern),
+                CfgCiudades.departamento.has(
+                    CfgDepartamentos.nombre.ilike(pattern)
+                ),
+                CfgCiudades.departamento.has(
+                    CfgDepartamentos.pais.has(CfgPaises.nombre.ilike(pattern))
+                ),
+            )
+        )
+    return (
+        query.join(CfgDepartamentos)
+        .join(CfgPaises, CfgPaises.id_pais == CfgDepartamentos.id_pais)
+        .order_by(
+            CfgPaises.nombre.asc(),
+            CfgDepartamentos.nombre.asc(),
+            CfgCiudades.nombre.asc(),
+        )
+        .limit(max(1, min(int(limit or 20), 50)))
+        .all()
+    )
+
 
 
 def listar_valores_catalogo(codigo_categoria, include_id=None):

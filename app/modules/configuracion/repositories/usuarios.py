@@ -38,12 +38,24 @@ def get_by_id(usuario_id):
     return db.session.get(IamUsuarios, usuario_id)
 
 def get_by_usuario(usuario):
-    """Busca un usuario por su nombre de usuario."""
-    return IamUsuarios.query.filter_by(usuario=usuario).first()
+    """Busca un usuario por su nombre de usuario sin distinguir mayúsculas."""
+    return IamUsuarios.query.filter(
+        db.func.lower(IamUsuarios.usuario) == str(usuario).strip().lower()
+    ).first()
+
 
 def get_by_correo(correo):
-    """Busca un usuario por su correo electrónico."""
-    return IamUsuarios.query.filter_by(correo=correo).first()
+    """Busca un usuario por su correo sin distinguir mayúsculas."""
+    return IamUsuarios.query.filter(
+        db.func.lower(IamUsuarios.correo) == str(correo).strip().lower()
+    ).first()
+
+def get_by_persona(persona_id, exclude_usuario_id=None):
+    """Busca el usuario ya asociado a una persona."""
+    query = IamUsuarios.query.filter(IamUsuarios.id_persona == persona_id)
+    if exclude_usuario_id is not None:
+        query = query.filter(IamUsuarios.id_usuario != exclude_usuario_id)
+    return query.first()
 
 def listar_personas_activas(include_id=None):
     """Devuelve personas activas y opcionalmente la relación actual inactiva."""
@@ -60,6 +72,30 @@ def listar_personas_activas(include_id=None):
     return (
         query
         .order_by(HcmPersonas.nombre.asc(), HcmPersonas.id_persona.asc())
+        .all()
+    )
+
+
+def hay_personas_activas():
+    """Indica si existe al menos una persona activa para asociar."""
+    return (
+        db.session.query(HcmPersonas.id_persona)
+        .filter(HcmPersonas.activo.is_(True))
+        .first()
+        is not None
+    )
+
+
+def buscar_personas_activas(search_text="", limit=20):
+    """Busca personas activas por nombre y limita el resultado para el selector."""
+    query = HcmPersonas.query.filter(HcmPersonas.activo.is_(True))
+    search_text = (search_text or "").strip()
+    if search_text:
+        query = query.filter(HcmPersonas.nombre.ilike(f"%{search_text}%"))
+    return (
+        query
+        .order_by(HcmPersonas.nombre.asc(), HcmPersonas.id_persona.asc())
+        .limit(limit)
         .all()
     )
 

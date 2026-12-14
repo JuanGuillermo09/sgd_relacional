@@ -38,6 +38,17 @@ def listar_paises():
     return paises_repository.listar_activos()
 
 
+def buscar_paises(search_text="", limit=20):
+    """Busca países activos para el selector con búsqueda del formulario."""
+    return paises_repository.buscar_activos(search_text, limit)
+
+
+def obtener_pais(pais_id):
+    """Devuelve un país por ID o None cuando no existe."""
+    return paises_repository.get_by_id(pais_id)
+
+
+
 def obtener_departamento(departamento_id):
     """Busca un departamento o informa que el identificador no existe."""
     departamento = repositories.get_by_id(departamento_id)

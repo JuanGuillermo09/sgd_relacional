@@ -34,7 +34,7 @@ class HcmUnidades(db.Model):
     id_supervisor = db.Column(
         UUID(as_uuid=True),
         db.ForeignKey(
-            'public.hcm_personas.id_persona',
+            'hcm_personas.id_persona',
             name='fk_unidad_supervisor',
             onupdate='NO ACTION',
             ondelete='NO ACTION'
@@ -71,6 +71,13 @@ class HcmUnidades(db.Model):
         nullable=False,
         server_default=db.func.now(),
         server_onupdate=FetchedValue()
+    )
+
+    # Relación con la persona asignada como líder (opcional).
+    supervisor = db.relationship(
+        "HcmPersonas",
+        primaryjoin="HcmUnidades.id_supervisor == HcmPersonas.id_persona",
+        foreign_keys=[id_supervisor],
     )
 
     # Restricciones e índices

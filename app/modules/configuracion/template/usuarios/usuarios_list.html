@@ -3,6 +3,7 @@
 
 {% block css %}
 <link rel="stylesheet" href="{{ url_for('configuracion.static', filename='rol/roles.css') }}">
+<link rel="stylesheet" href="{{ url_for('configuracion.static', filename='usuarios/usuarios.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -119,14 +120,14 @@
                         {% else %}
                         <tr>
                             <td colspan="6" class="tabla-empty">
-                                <i class="fas fa-{{ 'magnifying-glass' if search_query else 'earth-americas' }}"></i>
+                                <i class="fas fa-{{ 'magnifying-glass' if search_query else 'users' }}"></i>
                                 <strong>
                                     {{ 'No encontramos Usuarios con esa búsqueda' if search_query else 'No hay Usuarios
                                     registrados' }}
                                 </strong>
                                 <span>
-                                    {{ 'Prueba con otro nombre, código o estado.' if search_query else 'Agrega un país
-                                    para comenzar.' }}
+                                    {{ 'Prueba con otro nombre, usuario, correo o estado.' if search_query else 'Agrega un
+                                    usuario para comenzar.' }}
                                 </span>
                             </td>
                         </tr>

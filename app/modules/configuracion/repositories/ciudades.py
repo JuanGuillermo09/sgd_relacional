@@ -6,6 +6,7 @@ from sqlalchemy.orm import joinedload
 from app.core.search import status_search_conditions
 from app.modules.configuracion.models.ciudades import CfgCiudades
 from app.modules.configuracion.models.departamentos import CfgDepartamentos
+from app.modules.configuracion.models.paises import CfgPaises
 
 
 def listar_paginado(requested_page, records_per_page, search_text=""):
@@ -53,6 +54,40 @@ def commit():
 
 def rollback():
     db.session.rollback()
+
+
+def buscar_activas(search_text="", limit=20):
+    """Busca ciudades activas por nombre, departamento o país para el AJAX."""
+    query = (
+        CfgCiudades.query
+        .filter(CfgCiudades.activo.is_(True))
+        .options(
+            joinedload(CfgCiudades.departamento).joinedload(
+                CfgDepartamentos.pais
+            )
+        )
+    )
+    if search_text:
+        pattern = f"%{search_text.strip()}%"
+        query = query.filter(
+            or_(
+                CfgCiudades.nombre.ilike(pattern),
+                CfgCiudades.departamento.has(
+                    CfgDepartamentos.nombre.ilike(pattern)
+                ),
+                CfgCiudades.departamento.has(
+                    CfgDepartamentos.pais.has(CfgPaises.nombre.ilike(pattern))
+                ),
+            )
+        )
+    return (
+        query.order_by(
+            CfgCiudades.nombre.asc(),
+            CfgCiudades.id_ciudad.asc(),
+        )
+        .limit(max(1, min(int(limit or 20), 50)))
+        .all()
+    )
 
 
 

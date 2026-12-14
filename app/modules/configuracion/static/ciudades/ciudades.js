@@ -17,8 +17,16 @@
             editForm.action = button.dataset.ciudadUrl;
             document.getElementById("editarCiudadNombre").value =
                 button.dataset.ciudadNombre || "";
-            document.getElementById("editarCiudadDepartamento").value =
-                button.dataset.ciudadIdDepartamento || "";
+            const departamentoSelect = document.getElementById("editarCiudadDepartamento");
+            if (window.SgdAjaxSelect) {
+                window.SgdAjaxSelect.setValue(
+                    departamentoSelect,
+                    button.dataset.ciudadIdDepartamento || "",
+                    button.dataset.ciudadDepartamentoNombre || ""
+                );
+            } else {
+                departamentoSelect.value = button.dataset.ciudadIdDepartamento || "";
+            }
             document.getElementById("editarCiudadCodigo").value =
                 button.dataset.ciudadCodigo || "";
             document.getElementById("editarCiudadActivo").checked =

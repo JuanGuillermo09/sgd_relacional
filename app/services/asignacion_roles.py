@@ -76,6 +76,18 @@ def asignar_roles_a_usuario(user_id, role_ids, actor_id, commit=True):
     if not selected_role_ids.issubset(roles_by_id):
         raise RolesInvalidos()
 
+    # Solo se pueden agregar roles activos; uno inactivo puede conservarse
+    # únicamente si ya estaba asignado y activo para el usuario.
+    asignaciones_por_rol = {
+        asignacion.id_rol: asignacion
+        for asignacion in usuario.usuario_roles
+    }
+    for role_id in selected_role_ids:
+        rol = roles_by_id[role_id]
+        asignacion = asignaciones_por_rol.get(role_id)
+        if not rol.activo and not (asignacion and asignacion.activo):
+            raise RolesInvalidos()
+
     # El bloqueo evita cambios concurrentes que retiren simultáneamente al último TIC.
     tic_role = next(
         (rol for rol in roles if rol.nombre.strip().upper() == "TIC"),

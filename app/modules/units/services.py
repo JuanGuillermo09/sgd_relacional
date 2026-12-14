@@ -14,9 +14,50 @@ class UnidadNoEncontrada(Exception):
     """No existe una unidad con ese identificador."""
 
 
+class LiderNoDisponible(Exception):
+    """La persona elegida como líder no existe o no está activa."""
+
+
 def _a_uuid(valor):
     """Convierte el identificador opcional del supervisor al tipo UUID de PostgreSQL."""
-    return uuid.UUID(str(valor)) if valor else None
+    if not valor:
+        return None
+    return valor if isinstance(valor, uuid.UUID) else uuid.UUID(str(valor))
+
+
+def _validar_lider(id_supervisor, permitir_actual_id=None):
+    """Valida el líder opcional: si viene, debe existir y estar activo."""
+    lider_id = _a_uuid(id_supervisor)
+    if lider_id is None:
+        return None
+    persona = repositories.get_persona(lider_id)
+    if persona is None:
+        raise LiderNoDisponible()
+    if not persona.activo and lider_id != permitir_actual_id:
+        raise LiderNoDisponible()
+    return lider_id
+
+
+def buscar_personas_activas(search_text=""):
+    """Devuelve personas activas para el selector de líder de unidad."""
+    return repositories.buscar_personas_activas(search_text)
+
+
+def obtener_persona(persona_id):
+    """Obtiene una persona por ID sin importar su estado o devuelve None."""
+    if not persona_id:
+        return None
+    try:
+        persona_uuid = _a_uuid(persona_id)
+    except (TypeError, ValueError):
+        return None
+    return repositories.get_persona(persona_uuid)
+
+
+def serializar_persona(persona):
+    """Convierte una persona en los datos que consume el selector del frontend."""
+    nombre = persona.nombre if persona.activo else f"{persona.nombre} (inactiva)"
+    return {"id": str(persona.id_persona), "nombre": nombre}
 
 
 def listar_unidades_paginado(requested_page, records_per_page, search_text=""):
@@ -65,7 +106,7 @@ def crear_unidad(codigo, nombre, descripcion, id_supervisor, activo, usuario_id)
         codigo=codigo,
         nombre=nombre,
         descripcion=descripcion or None,
-        id_supervisor=_a_uuid(id_supervisor),
+        id_supervisor=_validar_lider(id_supervisor),
         activo=activo,
         created_user=usuario,
         updated_user=usuario,
@@ -94,7 +135,7 @@ def editar_unidad(
     unidad.codigo = codigo
     unidad.nombre = nombre
     unidad.descripcion = descripcion or None
-    unidad.id_supervisor = _a_uuid(id_supervisor)
+    unidad.id_supervisor = _validar_lider(id_supervisor, unidad.id_supervisor)
     unidad.activo = activo
     unidad.updated_user = uuid.UUID(str(usuario_id))
 

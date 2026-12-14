@@ -3,6 +3,7 @@ from flask import (
     abort,
     current_app,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -26,12 +27,32 @@ def requiere_sesion():
         return redirect(url_for("auth.login"))
 
 
-def _pais_choices():
-    """Convierte países activos en pares ID-etiqueta para el selector WTForms."""
-    return [(0, "Selecciona una opción")] + [
-        (pais.id_pais, pais.nombre)
-        for pais in services.listar_paises()
-    ]
+def _pais_choices(selected_id=None):
+    """Mantiene el placeholder y solo resuelve el país ya seleccionado."""
+    choices = [(0, "Selecciona una opción")]
+    if selected_id:
+        pais = services.obtener_pais(selected_id)
+        if pais:
+            choices.append((pais.id_pais, pais.nombre))
+    return choices
+
+
+def _serializar_pais(pais):
+    """Devuelve la forma mínima que consumen los selectores con búsqueda."""
+    nombre = pais.nombre if pais.activo else f"{pais.nombre} (inactivo)"
+    return {"id": str(pais.id_pais), "nombre": nombre}
+
+
+@bp.route("/paises", methods=["GET"])
+def buscar_paises():
+    """Entrega países para el selector con búsqueda de departamentos."""
+    selected_id = request.args.get("id", type=int)
+    if selected_id is not None:
+        pais = services.obtener_pais(selected_id)
+        paises = [pais] if pais else []
+    else:
+        paises = services.buscar_paises(request.args.get("q", ""))
+    return jsonify([_serializar_pais(pais) for pais in paises])
 
 
 def _render_lista(
@@ -42,11 +63,10 @@ def _render_lista(
     departamento_id=None,
 ):
     """Comparte opciones de país, paginación y estado de los modales."""
-    choices = _pais_choices()
-    form.id_pais.choices = choices
+    form.id_pais.choices = _pais_choices(form.id_pais.data)
     if edit_form is None:
         edit_form = DepartamentosForm()
-    edit_form.id_pais.choices = choices
+    edit_form.id_pais.choices = _pais_choices(edit_form.id_pais.data)
 
     # La búsqueda vive en la URL para conservarla al cambiar de página.
     search_text = request.args.get("q", "").strip()
@@ -76,17 +96,13 @@ def _render_lista(
 @bp.route("/", methods=["GET"])
 def list_departamentos():
     """Carga el formulario y muestra la primera página del catálogo."""
-    form = DepartamentosForm()
-    form.id_pais.choices = _pais_choices()
-
-    return _render_lista(form)
+    return _render_lista(DepartamentosForm())
 
 
 @bp.route("/", methods=["POST"])
 def create_departamento():
     """Valida país y datos del departamento antes de crear el registro."""
     form = DepartamentosForm()
-    form.id_pais.choices = _pais_choices()
 
     if form.validate_on_submit():
         try:
@@ -124,7 +140,6 @@ def edit_departamento(departamento_id):
         abort(404)
 
     form = DepartamentosForm()
-    form.id_pais.choices = _pais_choices()
 
     if form.validate_on_submit():
         try:

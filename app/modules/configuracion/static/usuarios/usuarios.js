@@ -10,9 +10,15 @@
 
     const editImageInput = document.getElementById("editarUsuarioImagen");
     const editImagePreview = document.getElementById("editarUsuarioImagenPreview");
+    const editPasswordInput = document.getElementById("editarUsuarioClave");
+    const editConfirmPasswordInput = document.getElementById(
+        "editarUsuarioConfirmarClave"
+    );
     const createAssociationToggle = document.getElementById(
         "crearUsuarioAsociarPersona"
     );
+    const createModal = document.getElementById("crearUsuarioModal");
+    const createForm = createModal?.querySelector("form");
     const createPersonPanel = document.getElementById(
         "crearUsuarioPersonaPanel"
     );
@@ -37,32 +43,108 @@
 
         const picker = input.closest("[data-person-picker]");
         const emptyMessage = options.querySelector("[data-persona-empty]");
+        const searchUrl = picker?.dataset.searchUrl || "";
+        let searchTimer = null;
+        let requestSequence = 0;
 
         const hideOptions = () => {
             options.hidden = true;
             input.setAttribute("aria-expanded", "false");
         };
 
-        const showOptions = (query) => {
-            const normalizedQuery = query.trim().toLocaleLowerCase();
-            let visibleCount = 0;
+        const updateEmptyMessage = () => {
+            if (!emptyMessage) return;
+            const visibleCount = options.querySelectorAll(
+                "[data-persona-option]:not([hidden])"
+            ).length;
+            emptyMessage.hidden = visibleCount > 0;
+        };
 
-            options.querySelectorAll("[data-persona-option]").forEach((option) => {
+        const showOptionsPanel = () => {
+            options.hidden = false;
+            input.setAttribute("aria-expanded", "true");
+        };
+
+        const filterFixedOptions = (query) => {
+            const normalizedQuery = query.trim().toLocaleLowerCase();
+            options.querySelectorAll("[data-persona-fixed]").forEach((option) => {
                 const matches = option.textContent
                     .trim()
                     .toLocaleLowerCase()
                     .includes(normalizedQuery);
                 option.hidden = !matches;
-                if (matches) {
-                    visibleCount += 1;
-                }
             });
+        };
 
-            if (emptyMessage) {
-                emptyMessage.hidden = visibleCount > 0;
+        const clearDynamicOptions = () => {
+            options.querySelectorAll(
+                "[data-persona-option]:not([data-persona-fixed])"
+            ).forEach((option) => option.remove());
+        };
+
+        const renderPersonOptions = (personas) => {
+            clearDynamicOptions();
+            personas.forEach((persona) => {
+                const option = document.createElement("button");
+                option.type = "button";
+                option.className = "person-picker-option";
+                option.setAttribute("role", "option");
+                option.setAttribute("aria-selected", "false");
+                option.dataset.personaOption = "";
+                option.dataset.personId = persona.id || "";
+                option.dataset.personName = persona.nombre || "";
+                option.textContent = persona.nombre || "";
+                options.appendChild(option);
+            });
+            updateEmptyMessage();
+        };
+
+        const showOptions = (query) => {
+            filterFixedOptions(query);
+
+            if (!searchUrl) {
+                options
+                    .querySelectorAll("[data-persona-option]:not([data-persona-fixed])")
+                    .forEach((option) => {
+                        const matches = option.textContent
+                            .trim()
+                            .toLocaleLowerCase()
+                            .includes(query.trim().toLocaleLowerCase());
+                        option.hidden = !matches;
+                    });
+                updateEmptyMessage();
+                showOptionsPanel();
+                return;
             }
-            options.hidden = false;
-            input.setAttribute("aria-expanded", "true");
+
+            clearDynamicOptions();
+            updateEmptyMessage();
+            showOptionsPanel();
+
+            const requestId = ++requestSequence;
+            window.clearTimeout(searchTimer);
+            searchTimer = window.setTimeout(() => {
+                fetch(`${searchUrl}?q=${encodeURIComponent(query.trim())}`, {
+                    credentials: "same-origin",
+                    headers: { Accept: "application/json" },
+                })
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error("No se pudo buscar personas.");
+                        }
+                        return response.json();
+                    })
+                    .then((personas) => {
+                        if (requestId !== requestSequence) return;
+                        renderPersonOptions(Array.isArray(personas) ? personas : []);
+                    })
+                    .catch((error) => {
+                        if (requestId !== requestSequence) return;
+                        console.error(error);
+                        clearDynamicOptions();
+                        updateEmptyMessage();
+                    });
+            }, 180);
         };
 
         const chooseOption = (option) => {
@@ -129,6 +211,9 @@
             clear() {
                 input.value = "";
                 valueInput.value = "";
+                window.clearTimeout(searchTimer);
+                requestSequence += 1;
+                clearDynamicOptions();
                 hideOptions();
                 onClear?.();
             },
@@ -165,9 +250,8 @@
     if (createAssociationToggle && createPersonPanel && createPersonPicker) {
         const associationOption = [...createAssociationToggle.options]
             .find((option) => option.value === "si");
-        const hasActivePeople = createPersonOptions.querySelector(
-            "[data-persona-option][data-person-id]"
-        ) !== null;
+        const hasActivePeople =
+            createModal?.dataset.hasActivePeople === "true";
 
         if (associationOption) {
             associationOption.disabled = !hasActivePeople;
@@ -194,6 +278,15 @@
 
         createAssociationToggle.addEventListener("change", updateCreateFlow);
         updateCreateFlow();
+
+        createModal?.addEventListener("hidden.bs.modal", () => {
+            createForm?.reset();
+            createAssociationToggle.value = "";
+            createPersonPicker.clear();
+            createNameInput.value = "";
+            createNameInput.readOnly = false;
+            updateCreateFlow();
+        });
     }
 
     const editPersonPicker = configurePersonPicker(
@@ -230,6 +323,12 @@
                 button.dataset.usuarioActivo === "true";
             editImageInput.value = "";
             editImagePreview.src = button.dataset.usuarioImagenUrl;
+            if (editPasswordInput) {
+                editPasswordInput.value = "";
+            }
+            if (editConfirmPasswordInput) {
+                editConfirmPasswordInput.value = "";
+            }
 
             if (editPersonPicker && editPersonInput && editPersonValue && editPersonOptions) {
                 editPersonOptions
@@ -242,11 +341,7 @@
                     "[data-persona-option]"
                 )].find((option) => option.dataset.personId === personId);
 
-                if (
-                    personId &&
-                    !currentOption &&
-                    button.dataset.usuarioPersonaActive !== "true"
-                ) {
+                if (personId && !currentOption) {
                     const option = document.createElement("button");
                     option.type = "button";
                     option.className = "person-picker-option";
@@ -256,7 +351,10 @@
                     option.dataset.personId = personId;
                     option.dataset.personName = personName;
                     option.dataset.injectedPerson = "true";
-                    option.textContent = `${personName} (inactiva, relación actual)`;
+                    option.textContent =
+                        button.dataset.usuarioPersonaActive === "true"
+                            ? personName
+                            : `${personName} (inactiva, relación actual)`;
                     editPersonOptions.appendChild(option);
                 }
 

@@ -85,6 +85,7 @@
                                     data-departamento-url="{{ url_for('configuracion.departamentos.edit_departamento', departamento_id=encode_id(departamento.id_departamento), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
                                     data-departamento-nombre="{{ departamento.nombre }}"
                                     data-departamento-id-pais="{{ departamento.id_pais }}"
+                                    data-departamento-pais-nombre="{{ departamento.pais.nombre }}"
                                     data-departamento-codigo="{{ departamento.codigo or '' }}"
                                     data-departamento-activo="{{ 'true' if departamento.activo else 'false' }}"
                                     aria-label="Editar {{ departamento.nombre }}">

@@ -1,0 +1,102 @@
+{% extends 'layout/loyout_base.html' %}
+{% block title %}SGD | Mi perfil{% endblock %}
+
+{% block body %}
+<div class="cabecera periodos-cabecera">
+    <div>
+        <span class="periodos-eyebrow">Cuenta</span>
+        <h1 class="text-truncate">Mi perfil</h1>
+        <p class="periodos-description">Consulta y actualiza los datos de la persona asociada a tu sesión.</p>
+    </div>
+</div>
+
+<div class="contenedor">
+    <div class="card periodos-card">
+        <div class="card-header periodos-toolbar">
+            <div class="periodos-title">
+                <span class="material-symbols-rounded periodos-icon">person</span>
+                <div>
+                    <h2>Datos personales</h2>
+                    <small>Usuario: {{ usuario.usuario }}</small>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if persona %}
+            <form method="POST" novalidate>
+                {{ form.hidden_tag() }}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.p_nombre.label(class="form-label") }}
+                        {{ form.p_nombre(class="form-control") }}
+                        {% for error in form.p_nombre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.s_nombre.label(class="form-label") }}
+                        {{ form.s_nombre(class="form-control") }}
+                        {% for error in form.s_nombre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.p_apellido.label(class="form-label") }}
+                        {{ form.p_apellido(class="form-control") }}
+                        {% for error in form.p_apellido.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.s_apellido.label(class="form-label") }}
+                        {{ form.s_apellido(class="form-control") }}
+                        {% for error in form.s_apellido.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.f_nacimiento.label(class="form-label") }}
+                        {{ form.f_nacimiento(class="form-control") }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.l_nacimiento.label(class="form-label") }}
+                        {{ form.l_nacimiento(class="form-select",
+                        data_search_url=url_for('perfil.buscar_ciudades'),
+                        data_placeholder="Buscar un país, departamento o ciudad...",
+                        data_empty_message="No se encontraron lugares con esa búsqueda.",
+                        data_empty_label="Sin especificar") }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        {{ form.genero.label(class="form-label") }}
+                        {{ form.genero(class="form-select") }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        {{ form.gs_rh.label(class="form-label") }}
+                        {{ form.gs_rh(class="form-select") }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        {{ form.estado_civil.label(class="form-label") }}
+                        {{ form.estado_civil(class="form-select") }}
+                    </div>
+                </div>
+                <hr>
+                <h2 class="h6">Cambiar contraseña</h2>
+                <p class="form-text">Deja los campos vacíos para conservar la contraseña actual.</p>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.clave.label(class="form-label") }}
+                        {{ form.clave(class="form-control", autocomplete="new-password") }}
+                        {% for error in form.clave.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.confirmar_clave.label(class="form-label") }}
+                        {{ form.confirmar_clave(class="form-control", autocomplete="new-password") }}
+                        {% for error in form.confirmar_clave.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <span class="material-symbols-rounded align-middle">save</span>
+                    Guardar cambios
+                </button>
+            </form>
+            {% else %}
+            <div class="alert alert-info mb-0">
+                Tu usuario no tiene una persona asociada. Solicita al administrador que complete esta asociación.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

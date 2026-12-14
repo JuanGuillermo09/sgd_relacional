@@ -49,6 +49,8 @@ class PeopleForm(FlaskForm):
         "Ciudad de nacimiento",
         coerce=_coerce_optional_id,
         validators=[Optional()],
+        # El selector busca por AJAX: el servicio conserva el valor enviado.
+        validate_choice=False,
     )
     genero = SelectField(
         "Género",

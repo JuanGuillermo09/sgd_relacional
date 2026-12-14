@@ -20,10 +20,12 @@ from flask import (
     session,
     url_for,
 )
+from flask_login import login_user, logout_user
 
 from app.forms.auth import LoginForm, RecuperarClaveForm, RestablecerClaveForm  # Importa los formularios ubicados en app/forms/auth.py.
 from app.services import auth as services  # Importa la logica de negocio ubicada en app/services/auth.py.
 from app.core.constants import SESSION_EXPIRED_MESSAGE
+from app.core.session_security import registrar_firma_clave
 
 bp = Blueprint("auth", __name__)  # Crea el blueprint que agrupa las rutas de autenticacion.
 
@@ -58,6 +60,8 @@ def login():
     if form.validate_on_submit():
         try:
             usuario = services.autenticar(form.usuario.data, form.clave.data)  # Valida las credenciales usando los nombres reales del formulario.
+            login_user(usuario)  # Registra el usuario en Flask-Login para que current_user tenga sus datos reales.
+            registrar_firma_clave(usuario)  # Permite invalidar esta sesión si la contraseña cambia.
             session.update(services.datos_de_sesion(usuario))
             session.permanent = True
             # El layout del panel muestra esta confirmación después de la redirección.
@@ -77,6 +81,7 @@ def login():
 def logout():
     """Cierra la sesión y limpia el chat local del navegador."""
     habia_sesion = "user_id" in session
+    logout_user()
     session.clear()
 
     if habia_sesion:

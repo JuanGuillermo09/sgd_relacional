@@ -6,6 +6,7 @@ from flask import (
     abort,
     current_app,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -15,7 +16,8 @@ from flask import (
 from PIL import Image, UnidentifiedImageError
 
 from app.core.constants import RECORDS_PER_PAGE
-from app.core.id_security import decode_id, decrypt_route_id
+from app.core.id_security import decode_id, decrypt_route_id, encode_id
+from app.core.session_security import registrar_firma_clave
 from app.modules.configuracion.forms.usuarios import CrearUsuarioForm, EditarUsuarioForm
 from app.services import asignacion_roles as role_services
 from app.modules.configuracion.services import usuarios as services
@@ -35,23 +37,6 @@ def requiere_sesion():
     """Requiere sesión autenticada antes de entrar al blueprint."""
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
-
-
-def _opciones_persona(personas, empty_label):
-    return [
-        ("", empty_label),
-        *[
-            (str(persona.id_persona), persona.nombre)
-            for persona in personas
-        ],
-    ]
-
-
-def _personas_para_editar(usuario):
-    persona_id = getattr(usuario, "id_persona", None) if usuario else None
-    if persona_id is None:
-        return services.listar_personas_activas()
-    return services.listar_personas_activas(persona_id)
 
 
 def _guardar_imagen(archivo):
@@ -126,19 +111,17 @@ def _render_lista(
     edit_form = edit_form if edit_form is not None else EditarUsuarioForm()
     if hasattr(form, "roles"):
         role_services.preparar_formulario(form)
-    if hasattr(form, "id_persona"):
-        personas_creacion = services.listar_personas_activas()
-        form.id_persona.choices = _opciones_persona(
-            personas_creacion,
-            "Selecciona una persona",
-        )
-    else:
-        personas_creacion = []
-    personas_edicion = _personas_para_editar(usuario_edicion)
-    edit_form.id_persona.choices = _opciones_persona(
-        personas_edicion,
-        "Sin persona asociada",
+
+    # Los selectores buscan por AJAX; solo se resuelve la persona ya elegida.
+    selected_create_person = None
+    id_persona_creacion = getattr(getattr(form, "id_persona", None), "data", None)
+    if id_persona_creacion:
+        selected_create_person = services.obtener_persona(id_persona_creacion)
+    selected_edit_person = (
+        getattr(usuario_edicion, "persona", None) if usuario_edicion else None
     )
+    hay_personas_activas = services.hay_personas_activas()
+
     role_services.preparar_formulario(edit_form)
     search_text = request.args.get("q", "").strip()
     requested_page = max(request.args.get("page", 1, type=int), 1)
@@ -158,8 +141,18 @@ def _render_lista(
         abrir_modal_edicion=abrir_modal_edicion,
         usuario_id=usuario_id,
         usuario_edicion=usuario_edicion,
-        personas_creacion=personas_creacion,
-        personas_edicion=personas_edicion,
+        selected_create_person=selected_create_person,
+        selected_edit_person=selected_edit_person,
+        hay_personas_activas=hay_personas_activas,
+    )
+
+
+@bp.route("/buscar-personas", methods=["GET"])
+def buscar_personas():
+    """Devuelve personas activas para el buscador de los modales de usuario."""
+    personas = services.buscar_personas_activas(request.args.get("q", ""))
+    return jsonify(
+        [services.serializar_persona(persona) for persona in personas]
     )
 
 
@@ -204,11 +197,6 @@ def list_usuarios():
 def create_usuario():
     """Valida el alta y transforma errores del servicio en mensajes de interfaz."""
     form = CrearUsuarioForm()
-    personas_creacion = services.listar_personas_activas()
-    form.id_persona.choices = _opciones_persona(
-        personas_creacion,
-        "Selecciona una persona",
-    )
     if form.validate_on_submit():
         try:
             usuario_creado = services.crear_usuario(
@@ -228,11 +216,16 @@ def create_usuario():
             return redirect(
                 url_for(
                     "configuracion.usuarios.list_usuarios",
-                    editar=usuario_creado.id_usuario,
+                    editar=encode_id(usuario_creado.id_usuario),
                 )
             )
         except services.UsuarioDuplicado:
             flash("El nombre de usuario o correo ya existe.", "danger")
+        except services.PersonaYaTieneUsuario as error:
+            flash(
+                f"Esta persona ya tiene un usuario asignado: {error.usuario}.",
+                "danger",
+            )
         except services.PersonaNoDisponible:
             form.id_persona.errors.append(
                 "La persona seleccionada ya no está activa."
@@ -257,11 +250,6 @@ def edit_usuario(usuario_id):
 
     form = EditarUsuarioForm()
     role_services.preparar_formulario(form)
-    personas_edicion = _personas_para_editar(usuario)
-    form.id_persona.choices = _opciones_persona(
-        personas_edicion,
-        "Sin persona asociada",
-    )
     if "id_persona" not in request.form:
         form.id_persona.data = getattr(usuario, "id_persona", None)
     if form.validate_on_submit():
@@ -290,7 +278,11 @@ def edit_usuario(usuario_id):
                 form.roles.data,
                 session["user_id"],
                 form.id_persona.data,
+                form.clave.data,
             )
+            # Si el administrador cambió su propia clave, su sesión debe seguir válida.
+            if form.clave.data and str(usuario_id) == str(session.get("user_id")):
+                registrar_firma_clave(usuario)
             if ruta_imagen and ruta_imagen != imagen_anterior:
                 _eliminar_imagen_subida(imagen_anterior)
             flash("Usuario editado exitosamente.", "success")
@@ -304,6 +296,12 @@ def edit_usuario(usuario_id):
         except services.UsuarioDuplicado:
             _eliminar_imagen_subida(ruta_imagen)
             flash("El nombre de usuario o correo ya existe.", "danger")
+        except services.PersonaYaTieneUsuario as error:
+            _eliminar_imagen_subida(ruta_imagen)
+            flash(
+                f"Esta persona ya tiene un usuario asignado: {error.usuario}.",
+                "danger",
+            )
         except services.PersonaNoDisponible:
             _eliminar_imagen_subida(ruta_imagen)
             form.id_persona.errors.append(

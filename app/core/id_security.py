@@ -39,7 +39,15 @@ def decode_id(token: str) -> int | UUID:
             return int(payload["value"])
         if payload["type"] == "uuid":
             return UUID(payload["value"])
-    except (InvalidToken, ValueError, TypeError, KeyError, json.JSONDecodeError):
+    except (
+        InvalidToken,
+        ValueError,
+        TypeError,
+        KeyError,
+        json.JSONDecodeError,
+        UnicodeEncodeError,
+        UnicodeDecodeError,
+    ):
         pass
     abort(404)
 

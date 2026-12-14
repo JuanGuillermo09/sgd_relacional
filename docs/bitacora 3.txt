@@ -1,3 +1,136 @@
 ============================================================
 FECHA: Lunes, 14 de diciembre de 2026
 ============================================================
+
+CAMBIOS REALIZADOS
+------------------
+- Se ajustó el módulo de Usuarios para detectar cuando una persona ya tiene
+  un usuario asociado. En ese caso se muestra un mensaje indicando que la
+  persona ya tiene un usuario asignado e informa el nombre de usuario existente.
+- Se aplicó la validación tanto al crear como al editar usuarios, evitando
+  asociar la misma persona a más de un usuario.
+- Se impidió que una misma persona quede asociada a más de un usuario mediante
+  el índice único uq_usuarios_persona, con un script idempotente para crearlo.
+- Se corrigió el reinicio del modal de creación de usuarios. Al cerrarlo y
+  abrirlo nuevamente, vuelve a mostrar la pregunta sobre si se desea asociar
+  una persona y limpia la selección anterior.
+- Se corrigió la redirección posterior a la creación de un usuario para abrir
+  correctamente el modal de edición y continuar completando el registro.
+- Se ajustó el tamaño de los modales de Usuarios para que la pregunta de
+  asociación de persona y sus opciones sean visibles, con desplazamiento
+  interno cuando el contenido supera la altura disponible.
+- Se agregaron los campos de nueva contraseña y confirmación al editar un
+  usuario. Si se dejan vacíos, la contraseña actual no cambia; si se diligencian,
+  deben coincidir y la nueva contraseña se almacena usando un hash seguro.
+- Se limpiaron los campos de contraseña al cambiar de usuario en el modal de
+  edición para evitar conservar datos escritos previamente.
+- Se invalidó la sesión de las cuentas inactivas o eliminadas: el cargador de
+  Flask-Login rechaza usuarios inactivos y el control previo cierra su sesión.
+- Se invalidó la sesión abierta cuando un administrador cambia la contraseña de
+  un usuario, comparando una firma de la clave almacenada en la sesión.
+- Se normalizan el usuario, el correo y el nombre antes de guardarlos, y las
+  validaciones de duplicados ahora comparan sin distinguir mayúsculas.
+- Se restringió la asignación de roles inactivos: solo se conserva uno que ya
+  estaba activo para el usuario y no se permite agregar nuevos inactivos.
+- Se elevó la contraseña mínima a 8 caracteres en la creación y la edición de
+  usuarios, y en la recuperación de contraseña.
+- Se corrigieron los textos del estado vacío del listado de usuarios y el
+  manejo de tokens de ID no ASCII en las URLs.
+- Los selectores de persona de los modales ahora buscan por AJAX y ya no
+  precargan todas las personas en cada carga de la página.
+- Se actualizaron las pruebas de integración para reflejar el inicio de sesión
+  con Flask-Login y el uso de IDs cifrados en las URLs.
+- Las pruebas de integración de usuarios, expiración de sesión, contraseñas
+  y asignación de roles quedaron en verde (36 aprobadas).
+- Se validó la sintaxis y los diagnósticos de los módulos Python, JavaScript y
+  la plantilla modificada.
+
+
+============================================================
+FECHA: Martes, 15 de diciembre de 2026
+============================================================
+
+CAMBIOS REALIZADOS
+------------------
+- Se implementó la pantalla Mi perfil para visualizar los datos de la persona
+  asociada al usuario autenticado.
+- Se agregó la edición de los datos personales desde la sesión actual,
+  reutilizando las validaciones y catálogos existentes del módulo Personas.
+- Se actualiza el nombre mostrado del usuario y el dato guardado en sesión
+  cuando cambia el nombre completo de la persona.
+- Se enlazó la opción Editar Perfil del menú superior con la nueva pantalla.
+- Se convirtió Mi perfil en un modal global accesible desde el menú superior,
+  sin abandonar la pantalla actual.
+- El modal muestra los datos de la persona asociada al usuario autenticado y
+  permite actualizar sus nombres, apellidos, fecha de nacimiento, ciudad,
+  género, grupo sanguíneo y estado civil.
+- Se agregó al modal el cambio opcional de contraseña. Los campos vacíos
+  conservan la contraseña actual; al diligenciarlos se validan con un mínimo
+  de 8 caracteres y se guarda el nuevo hash de forma segura.
+- Se mantuvo la página de perfil como respaldo para mostrar errores de
+  validación y se evitó limpiar automáticamente el formulario del modal al
+  cerrarlo.
+- Se corrigió el modal de perfil para que el cambio de contraseña también esté
+  disponible cuando el usuario autenticado todavía no tiene una persona asociada.
+- Se agregó al modal de perfil la visualización de la imagen actual, la vista
+  previa inmediata de una nueva imagen al seleccionarla (restaurando la imagen
+  actual al cerrar el modal) y la carga de formatos PNG, JPG o WEBP.
+- Se actualiza la imagen de la cuenta al guardar y se elimina la imagen
+  anterior subida cuando corresponde.
+- Se reorganizó el modal Editar Perfil para mostrar primero la imagen de perfil
+  en tamaño grande y debajo el campo para seleccionar una nueva imagen.
+- Se corrigió el inicio y cierre de sesión para usar Flask-Login (login_user y
+  logout_user), permitiendo que current_user contenga los datos reales del
+  usuario autenticado.
+- Se verificó el control de caducidad de sesión por inactividad: el servidor
+  limpia la sesión vencida y redirige al inicio de sesión, mientras el cliente
+  controla el tiempo, renueva la actividad y responde ante una sesión vencida.
+- Se ajustaron el sidebar y el navbar para mostrar la imagen, el nombre de la
+  persona y el usuario reales de la cuenta autenticada, usando el usuario como
+  respaldo cuando no existe un nombre asociado.
+- Se aumentó el tamaño de la imagen de perfil en el sidebar y en el navbar para
+  que sea más visible.
+- Se convirtió el campo Lugar de nacimiento en un selector con búsqueda tipo
+  combobox, mostrando las ciudades con el formato País, Departamento, Ciudad.
+- Se añadió la búsqueda en tiempo real, selección con teclado y opción Sin
+  especificar para el lugar de nacimiento, conservando el valor al cerrar el
+  modal sin guardar.
+- Se validó el renderizado de las plantillas y la carga de datos reales del
+  usuario autenticado.
+- Se validaron la sintaxis Python, JavaScript y los diagnósticos de los archivos
+  nuevos y modificados.
+
+
+============================================================
+FECHA: Miercoles, 16 de diciembre de 2026
+============================================================
+
+CAMBIOS REALIZADOS
+------------------
+- Se extendió la búsqueda AJAX con selector desplegable a todos los formularios
+  con listas relacionadas grandes: país en Departamentos, departamento en
+  Ciudades, categoría en Lista de valores y ciudad de nacimiento en Personas
+  y en Mi perfil. Los endpoints son /departamentos/paises,
+  /ciudades/departamentos, /lista_valores/categorias, /people/ciudades y
+  /perfil/ciudades.
+- Las páginas ya no precargan todas las opciones; solo se resuelve el valor ya
+  seleccionado y los botones de edición conservan la etiqueta actual al abrir
+  el modal. Los catálogos cerrados y pequeños (género, grupo sanguíneo y RH,
+  estado civil y la pregunta de asociar persona) usan el mismo buscador con
+  filtrado local, y las tarjetas de roles y permisos conservan su buscador
+  actual porque son de selección múltiple.
+- Se agregaron el componente compartido de selector con búsqueda
+  (select_picker.css y ajax_select.js), la validación sin depender de las
+  opciones precargadas y el acceso a las búsquedas con el permiso del listado
+  correspondiente.
+- Se verificaron la sintaxis, el renderizado de las páginas y las respuestas
+  JSON de los buscadores.
+- Se modificó el formulario de Unidades para asignar el líder de unidad como
+  una persona, con búsqueda AJAX y campo opcional (sin líder asignado). La
+  relación usa id_supervisor hacia hcm_personas; el listado muestra el nombre
+  del líder y la búsqueda de unidades también lo tiene en cuenta.
+
+
+============================================================
+FECHA: Jueves, 17 de diciembre de 2026
+============================================================

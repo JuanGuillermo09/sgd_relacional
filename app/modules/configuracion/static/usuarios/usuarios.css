@@ -1,0 +1,25 @@
+/* Ajustes exclusivos del modal de usuarios. */
+.user-form-dialog {
+    width: min(calc(100% - 2rem), 760px);
+    max-height: calc(100vh - 2rem);
+}
+
+.user-form-dialog .modal-content {
+    max-height: calc(100vh - 2rem);
+}
+
+/* El modal no genera scroll exterior; solo su contenido si crece. */
+#crearUsuarioModal {
+    overflow-y: hidden;
+}
+
+.user-form-dialog .modal-body {
+    overflow-y: auto;
+}
+
+@media (max-height: 780px) {
+    .user-form-dialog,
+    .user-form-dialog .modal-content {
+        max-height: calc(100vh - 1rem);
+    }
+}

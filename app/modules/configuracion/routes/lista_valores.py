@@ -3,6 +3,7 @@ from flask import (
     abort,
     current_app,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -25,12 +26,36 @@ def requiere_sesion():
         return redirect(url_for("auth.login"))
 
 
-def categoria_choices():
-    """Entrega ID y nombre de las categorías activas para el selector."""
-    return [(0, "Selecciona una opción")] + [
-        (categoria.id_categoria, categoria.nombre)
-        for categoria in services.listar_categorias()
-    ]
+def categoria_choices(selected_id=None):
+    """Mantiene el placeholder y solo resuelve la categoría ya elegida."""
+    choices = [(0, "Selecciona una opción")]
+    if selected_id:
+        categoria = services.obtener_categoria(selected_id)
+        if categoria:
+            nombre = categoria.nombre if categoria.activo else f"{categoria.nombre} (inactiva)"
+            choices.append((categoria.id_categoria, nombre))
+    return choices
+
+
+@bp.route("/categorias", methods=["GET"])
+def buscar_categorias():
+    """Entrega categorías para el selector con búsqueda de valores."""
+    selected_id = request.args.get("id", type=int)
+    if selected_id is not None:
+        categoria = services.obtener_categoria(selected_id)
+        categorias = [categoria] if categoria else []
+    else:
+        categorias = services.buscar_categorias(request.args.get("q", ""))
+    return jsonify(
+        [
+            {
+                "id": str(categoria.id_categoria),
+                "nombre": categoria.nombre,
+            }
+            for categoria in categorias
+        ]
+    )
+
 
 def _render_lista(
     form,
@@ -39,12 +64,11 @@ def _render_lista(
     abrir_modal_edicion=False,
     valor_id=None,
 ):
-    """Carga opciones del formulario, filtros y datos de paginación."""
-    choices = categoria_choices()
-    form.id_categoria.choices = choices
+    """Prepara filtros, paginación y el estado de los modales."""
+    form.id_categoria.choices = categoria_choices(form.id_categoria.data)
     if edit_form is None:
         edit_form = ListaValoresForm()
-    edit_form.id_categoria.choices = choices
+    edit_form.id_categoria.choices = categoria_choices(edit_form.id_categoria.data)
 
     search_text = request.args.get("q", "").strip()
     requested_page = max(request.args.get("page", 1, type=int), 1)
@@ -70,16 +94,13 @@ def _render_lista(
 @bp.route("/", methods=["GET"])
 def lista_valores():
     """Muestra valores y formulario de creación con categorías disponibles."""
-    form = ListaValoresForm()
-    form.id_categoria.choices = categoria_choices()
-    return _render_lista(form)
+    return _render_lista(ListaValoresForm())
 
 
 @bp.route("/", methods=["POST"])
 def create_valor():
     """Valida y crea un valor dentro de una categoría."""
     form = ListaValoresForm()
-    form.id_categoria.choices = categoria_choices()
     if form.validate_on_submit():
         try:
             services.crear_valor(
@@ -118,7 +139,6 @@ def editar_valor(valor_id):
         abort(404)
 
     form = ListaValoresForm()
-    form.id_categoria.choices = categoria_choices()
 
     if form.validate_on_submit():
         try:

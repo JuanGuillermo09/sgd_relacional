@@ -34,6 +34,17 @@ def listar_departamentos():
     return departamento_repositories.listar_activos()
 
 
+def buscar_departamentos(search_text="", limit=20):
+    """Busca departamentos activos para el selector con búsqueda."""
+    return departamento_repositories.buscar_activos(search_text, limit)
+
+
+def obtener_departamento(departamento_id):
+    """Devuelve un departamento por ID o None cuando no existe."""
+    return departamento_repositories.get_by_id(departamento_id)
+
+
+
 def obtener_ciudad(ciudad_id):
     """Busca una ciudad por ID o lanza el error de dominio correspondiente."""
     ciudad = repositories.get_by_id(ciudad_id)

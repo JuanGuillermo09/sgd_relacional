@@ -18,8 +18,16 @@
             editForm.action = button.dataset.listaValoresUrl;
             document.getElementById("editarListaValoresNombre").value =
                 button.dataset.listaValoresNombre || "";
-            document.getElementById("editarListaValoresCategoria").value =
-                button.dataset.listaValoresIdCategoria || "";
+            const categoriaSelect = document.getElementById("editarListaValoresCategoria");
+            if (window.SgdAjaxSelect) {
+                window.SgdAjaxSelect.setValue(
+                    categoriaSelect,
+                    button.dataset.listaValoresIdCategoria || "",
+                    button.dataset.listaValoresCategoriaNombre || ""
+                );
+            } else {
+                categoriaSelect.value = button.dataset.listaValoresIdCategoria || "";
+            }
             document.getElementById("editarListaValoresCodigo").value =
                 button.dataset.listaValoresCodigo || "";
             document.getElementById("editarListaValoresDescripcion").value =

@@ -25,10 +25,38 @@ def obtener_persona(persona_id):
     return persona
 
 
+def etiqueta_ciudad(ciudad):
+    """Construye la etiqueta completa usada por los selectores de ciudad."""
+    texto = (
+        f"{ciudad.departamento.pais.nombre}, "
+        f"{ciudad.departamento.nombre}, {ciudad.nombre}"
+    )
+    if not ciudad.activo:
+        texto += " — inactiva"
+    return texto
+
+
+def obtener_ciudad(ciudad_id):
+    """Recupera una ciudad con sus relaciones para mostrarla en el selector."""
+    return repositories.get_ciudad(ciudad_id)
+
+
+def buscar_ciudades(search_text="", limit=20):
+    """Busca ciudades activas para el selector con búsqueda AJAX."""
+    return repositories.buscar_ciudades(search_text, limit)
+
+
 def opciones_formulario(persona=None):
     """Prepara opciones activas y conserva las relaciones actuales al editar."""
-    ciudades = repositories.listar_ciudades(
-        persona.l_nacimiento if persona else None
+    ciudad_actual = (
+        repositories.get_ciudad(persona.l_nacimiento)
+        if persona and persona.l_nacimiento
+        else None
+    )
+    ciudades = (
+        [(str(ciudad_actual.id_ciudad), etiqueta_ciudad(ciudad_actual))]
+        if ciudad_actual
+        else []
     )
     generos = repositories.listar_valores_catalogo(
         "GENERO",
@@ -44,17 +72,7 @@ def opciones_formulario(persona=None):
     )
 
     return {
-        "ciudades": [
-            (
-                str(ciudad.id_ciudad),
-                (
-                    f"{ciudad.nombre} ({ciudad.departamento.nombre})"
-                    if ciudad.activo
-                    else f"{ciudad.nombre} ({ciudad.departamento.nombre}) — inactiva"
-                ),
-            )
-            for ciudad in ciudades
-        ],
+        "ciudades": ciudades,
         "generos": _catalogo_choices(generos),
         "grupos_sanguineos": _catalogo_choices(grupos_sanguineos),
         "estados_civiles": _catalogo_choices(estados_civiles),

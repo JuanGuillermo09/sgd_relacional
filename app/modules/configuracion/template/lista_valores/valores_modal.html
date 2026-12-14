@@ -38,13 +38,13 @@
                     <div class="row">
                         <div class="col-md-8 mb-3">
                             {{ form.id_categoria.label(class="form-label") }}
-                            {{ form.id_categoria(class="form-select", required=true) }}
+                            {{ form.id_categoria(class="form-select", required=true,
+                            data_search_url=url_for('configuracion.lista_valores.buscar_categorias'),
+                            data_placeholder="Buscar una categoría...",
+                            data_empty_message="No se encontraron categorías con esa búsqueda.") }}
                             {% for error in form.id_categoria.errors %}
                             <div class="text-danger small">{{ error }}</div>
                             {% endfor %}
-                            {% if not form.id_categoria.choices %}
-                            <div class="text-muted small">Primero debes registrar una categoría activa.</div>
-                            {% endif %}
                         </div>
                         <div class="col-md-4 mb-3">
                             {{ form.orden.label(class="form-label") }}
@@ -68,8 +68,7 @@
                     </div>
                     <div class="d-flex justify-content-between">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary"
-                            {% if not form.id_categoria.choices %}disabled{% endif %}>
+                        <button type="submit" class="btn btn-primary">
                             Guardar valor
                         </button>
                     </div>
@@ -121,21 +120,13 @@
                     <div class="row">
                         <div class="col-md-8 mb-3">
                             <label class="form-label" for="editarListaValoresCategoria">Categoría</label>
-                            <select id="editarListaValoresCategoria" name="id_categoria"
-                                class="form-select" required>
-                                {% for categoria_id, categoria_nombre in edit_form.id_categoria.choices %}
-                                <option value="{{ categoria_id }}"
-                                    {% if edit_form.id_categoria.data == categoria_id %}selected{% endif %}>
-                                    {{ categoria_nombre }}
-                                </option>
-                                {% endfor %}
-                            </select>
+                            {{ edit_form.id_categoria(id="editarListaValoresCategoria", class="form-select", required=true,
+                            data_search_url=url_for('configuracion.lista_valores.buscar_categorias'),
+                            data_placeholder="Buscar una categoría...",
+                            data_empty_message="No se encontraron categorías con esa búsqueda.") }}
                             {% for error in edit_form.id_categoria.errors %}
                             <div class="text-danger small">{{ error }}</div>
                             {% endfor %}
-                            {% if not edit_form.id_categoria.choices %}
-                            <div class="text-muted small">No hay categorías activas disponibles.</div>
-                            {% endif %}
                         </div>
                         <div class="col-md-4 mb-3">
                             <label class="form-label" for="editarListaValoresOrden">Orden</label>
@@ -165,8 +156,7 @@
                     </div>
                     <div class="d-flex justify-content-between">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary"
-                            {% if not edit_form.id_categoria.choices %}disabled{% endif %}>
+                        <button type="submit" class="btn btn-primary">
                             Guardar cambios
                         </button>
                     </div>

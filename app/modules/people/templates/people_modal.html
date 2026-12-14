@@ -45,7 +45,11 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             {{ form.l_nacimiento.label(class="form-label") }}
-                            {{ form.l_nacimiento(class="form-select") }}
+                            {{ form.l_nacimiento(class="form-select",
+                            data_search_url=url_for('people.buscar_ciudades'),
+                            data_placeholder="Buscar un país, departamento o ciudad...",
+                            data_empty_message="No se encontraron ciudades con esa búsqueda.",
+                            data_empty_label="Sin especificar") }}
                             {% for error in form.l_nacimiento.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
                         </div>
                         <div class="col-md-6 mb-3">
@@ -125,11 +129,11 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label" for="editarPersonaCiudad">Ciudad de nacimiento</label>
-                            <select id="editarPersonaCiudad" name="l_nacimiento" class="form-select">
-                                {% for value, label in edit_form.l_nacimiento.choices %}
-                                <option value="{{ value }}">{{ label }}</option>
-                                {% endfor %}
-                            </select>
+                            {{ edit_form.l_nacimiento(id="editarPersonaCiudad", class="form-select",
+                            data_search_url=url_for('people.buscar_ciudades'),
+                            data_placeholder="Buscar un país, departamento o ciudad...",
+                            data_empty_message="No se encontraron ciudades con esa búsqueda.",
+                            data_empty_label="Sin especificar") }}
                             {% for error in edit_form.l_nacimiento.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
                         </div>
                         <div class="col-md-6 mb-3">

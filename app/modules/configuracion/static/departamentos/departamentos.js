@@ -17,8 +17,16 @@
             editForm.action = button.dataset.departamentoUrl;
             document.getElementById("editarDepartamentoNombre").value =
                 button.dataset.departamentoNombre || "";
-            document.getElementById("editarDepartamentoPais").value =
-                button.dataset.departamentoIdPais || "";
+            const paisSelect = document.getElementById("editarDepartamentoPais");
+            if (window.SgdAjaxSelect) {
+                window.SgdAjaxSelect.setValue(
+                    paisSelect,
+                    button.dataset.departamentoIdPais || "",
+                    button.dataset.departamentoPaisNombre || ""
+                );
+            } else {
+                paisSelect.value = button.dataset.departamentoIdPais || "";
+            }
             document.getElementById("editarDepartamentoCodigo").value =
                 button.dataset.departamentoCodigo || "";
             document.getElementById("editarDepartamentoActivo").checked =

@@ -87,6 +87,7 @@
                                     data-lista-valores-url="{{ url_for('configuracion.lista_valores.editar_valor', valor_id=encode_id(lista_valor.id_valor), page=pagination.page if pagination.page > 1 else None, q=search_query or None) }}"
                                     data-lista-valores-nombre="{{ lista_valor.nombre }}"
                                     data-lista-valores-id-categoria="{{ lista_valor.id_categoria }}"
+                                    data-lista-valores-categoria-nombre="{{ lista_valor.categoria.nombre }}"
                                     data-lista-valores-codigo="{{ lista_valor.codigo or '' }}"
                                     data-lista-valores-descripcion="{{ lista_valor.descripcion or '' }}"
                                     data-lista-valores-orden="{{ lista_valor.orden if lista_valor.orden is not none else '' }}"

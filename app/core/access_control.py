@@ -156,6 +156,16 @@ def _matches_permission(permissions, blueprint, action):
     )
 
 
+SEARCH_LIST_ACTIONS = {
+    "buscar_paises": "list_departamentos",
+    "buscar_departamentos": "list_ciudades",
+    "buscar_categorias": "lista_valores",
+    "buscar_ciudades": "list_people",
+    "buscar_personas": "list_usuarios",
+    "buscar_lideres": "list_units",
+}
+
+
 def can_access(blueprint, action):
     """Indica si el usuario puede ejecutar una acción concreta."""
     blueprint = _normalize_blueprint(blueprint)
@@ -167,7 +177,14 @@ def can_access(blueprint, action):
         return state["is_tic"]
     if blueprint not in state["active_modules"]:
         return False
-    return _matches_permission(state["permissions"], blueprint, action)
+    if _matches_permission(state["permissions"], blueprint, action):
+        return True
+    # Las búsquedas de los desplegables reutilizan el permiso del listado.
+    list_action = SEARCH_LIST_ACTIONS.get(action)
+    return bool(
+        list_action
+        and _matches_permission(state["permissions"], blueprint, list_action)
+    )
 
 
 def can_view_module(blueprint):

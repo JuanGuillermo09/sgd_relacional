@@ -15,7 +15,10 @@ from app.models.usuarios import Usuario  # Importa el modelo principal de usuari
 
 def get_by_usuario(usuario):
     """Busca un usuario por su nombre de usuario (login). Devuelve None si no existe."""
-    return Usuario.query.filter_by(usuario=usuario).first()
+    usuario = usuario.strip() if isinstance(usuario, str) else usuario
+    return Usuario.query.filter(
+        db.func.lower(Usuario.usuario) == str(usuario).lower()
+    ).first()
 
 
 def get_by_token_reset(token):

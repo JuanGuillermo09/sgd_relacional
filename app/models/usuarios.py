@@ -105,9 +105,9 @@ class IamUsuarios(UserMixin, db.Model):
         foreign_keys=[id_persona],
     )
 
-    # Índices
+    # La persona solo puede estar asociada a un usuario.
     __table_args__ = (
-        db.Index("idx_usuarios_persona", "id_persona"),
+        db.UniqueConstraint("id_persona", name="uq_usuarios_persona"),
     )
 
     def get_id(self):

@@ -5,6 +5,9 @@ from time import time
 
 from app import create_app
 from app.core.constants import SESSION_EXPIRED_MESSAGE
+from app.core.session_security import SESSION_PASSWORD_KEY, firma_clave
+from app.extensions import db
+from app.models.usuarios import IamUsuarios
 
 
 def test_inactive_session_is_cleared_and_redirected_to_login():
@@ -46,8 +49,19 @@ def test_active_session_is_permanent_and_exposes_timeout_configuration():
     app.config.update(TESTING=True)
     client = app.test_client()
 
+    with app.app_context():
+        usuario = (
+            db.session.query(IamUsuarios)
+            .filter(IamUsuarios.activo.is_(True))
+            .first()
+        )
+        user_id = str(usuario.id_usuario)
+        password_signature = firma_clave(usuario.clave)
+
     with client.session_transaction() as session:
-        session["user_id"] = "test-user"
+        session["user_id"] = user_id
+        session["_user_id"] = user_id
+        session[SESSION_PASSWORD_KEY] = password_signature
 
     response = client.get("/panel")
 

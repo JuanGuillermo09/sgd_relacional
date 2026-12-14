@@ -16,6 +16,21 @@
     margin-bottom: 0.25rem;
 }
 
+/* Los formularios de Usuarios necesitan espacio para mostrar la pregunta de
+   asociaciÃ³n y permiten desplazamiento interno cuando el formulario crece. */
+.user-form-dialog {
+    width: min(calc(100% - 2rem), 760px);
+    height: calc(100% - 2rem);
+}
+
+.user-form-dialog .modal-content {
+    max-height: 100%;
+}
+
+.user-form-dialog .modal-body {
+    overflow-y: auto;
+}
+
 @media (max-height: 780px) {
     .user-form-dialog {
         height: calc(100% - 1rem);

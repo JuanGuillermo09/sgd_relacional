@@ -3,6 +3,7 @@ from datetime import datetime
 from time import time as current_time
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for  # Importa Flask y las respuestas usadas por la aplicacion.
+from flask_login import current_user, logout_user
 from werkzeug.routing import BuildError
 
 from config import Config
@@ -10,6 +11,10 @@ from app.extensions import db, migrate, login_manager
 from app.core.access_control import register_access_control, visible_modules
 from app.core.constants import RECORDS_PER_PAGE, SESSION_EXPIRED_MESSAGE
 from app.core.id_security import encode_id
+from app.core.session_security import (  # Importa el control de sesión ante cambios de clave.
+    SESSION_PASSWORD_KEY,
+    firma_clave_valida,
+)
 
 
 def create_app(config_name="development"):
@@ -40,6 +45,8 @@ def create_app(config_name="development"):
     @app.context_processor
     def template_context():
         """Añade datos compartidos a todas las plantillas renderizadas."""
+        from app.routes.perfil import contexto_perfil
+
         current_year = datetime.now().year
         return {
             "safe_url_for": safe_url_for,
@@ -47,12 +54,13 @@ def create_app(config_name="development"):
             "APP_YEAR": current_year,
             "year": current_year,
             "NOMBRE_MARCA_D": "SGD",
-            "NOMBRE_MARCA_M": "SGD Relacional",
+            "NOMBRE_MARCA_M": "Sistema de Gestión del Desempeño",
             "URL_COPYRIGHT": "#",
             "user_modules": visible_modules(),
             "version": "1.0.0",
             "RECORDS_PER_PAGE": RECORDS_PER_PAGE,
             "encode_id": encode_id,
+            **contexto_perfil(),
         }
 
 
@@ -98,6 +106,7 @@ def create_app(config_name="development"):
         if "user_id" not in session:
             return None
 
+        # Una sesión inactiva expira antes de cualquier otra comprobación.
         now = current_time()
         last_activity = session.get("_last_activity")
         timeout = app.permanent_session_lifetime.total_seconds()
@@ -111,6 +120,31 @@ def create_app(config_name="development"):
             flash(SESSION_EXPIRED_MESSAGE, "warning")
             return redirect(url_for("auth.login"))
 
+        # Una cuenta eliminada o desactivada pierde la sesión abierta. Las
+        # sesiones heredadas sin rastro de Flask-Login se dejan expirar.
+        if not current_user.is_authenticated:
+            if "_user_id" not in session and SESSION_PASSWORD_KEY not in session:
+                return None
+            session.clear()
+            if endpoint == "auth.session_activity":
+                return "", 401
+            if endpoint in {"auth.login", "auth.logout"}:
+                return None
+            flash("Tu sesión ya no es válida. Inicia sesión nuevamente.", "warning")
+            return redirect(url_for("auth.login"))
+
+        # Si un administrador cambió la contraseña, la sesión actual deja de ser válida.
+        if not firma_clave_valida(current_user):
+            logout_user()
+            session.clear()
+            flash(
+                "Tu contraseña cambió. Inicia sesión nuevamente.",
+                "warning",
+            )
+            if endpoint == "auth.session_activity":
+                return "", 401
+            return redirect(url_for("auth.login"))
+
         session.permanent = True
         session["_last_activity"] = now
         return None
@@ -121,9 +155,14 @@ def create_app(config_name="development"):
         from app.models.usuarios import Usuario  # Importa el modelo principal usado por Flask-Login.
 
         try:
-            return db.session.get(Usuario, user_id)
+            usuario = db.session.get(Usuario, user_id)
         except (TypeError, ValueError):
             return None
+
+        # Una cuenta inactiva no puede seguir autenticada.
+        if usuario is None or not usuario.activo:
+            return None
+        return usuario
 
     # ==========================================
     # 3. REGISTRAR MÓDULOS
@@ -134,13 +173,14 @@ def create_app(config_name="development"):
     from app.modules.organization import bp as organization_bp
     from app.modules.periods import bp as periods_bp
     from app.modules.units import bp as units_bp
-    from app.modules.evaluations import bp as evaluations_bp
+    from app.modules.getion_evaluacion.evaluations import bp as evaluations_bp
     from app.modules.getion_evaluacion.results import bp as results_bp
     from app.modules.reports import bp as reports_bp
     from app.modules.notifications import bp as notifications_bp
     from app.modules.audit import bp as audit_bp
     from app.routes.panel import bp as panel_bp
     from app.routes.inicio import bp as inicio_bp
+    from app.routes.perfil import bp as perfil_bp
     from app.routes.asignacion_roles import bp as asignacion_roles_bp
     from app.modules.people import bp as people_bp
     
@@ -149,6 +189,7 @@ def create_app(config_name="development"):
 
     app.register_blueprint(panel_bp,)
     app.register_blueprint(inicio_bp, url_prefix="/")
+    app.register_blueprint(perfil_bp)
     app.register_blueprint(configuracion_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(
